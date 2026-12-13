@@ -318,7 +318,22 @@ function AssociacaoView({ session }) {
           {loading ? "A atualizar..." : "Atualizar mural"}
         </button>
       </div>
-
+<header className="associacao-hero" style={{ marginBottom: "16px" }}>
+  <img
+    src="/file_00000000ce28820e9c5053218c22c0c8.png"
+    alt="Associação de Moradores Beira Rio — Missão, Visão e Valores"
+    style={{
+      width: "100%",
+      maxWidth: "1120px",
+      height: "auto",
+      display: "block",
+      margin: "0 auto",
+      borderRadius: "16px",
+      boxShadow: "0 10px 28px rgba(15, 23, 42, 0.14)",
+    }}
+  />
+</header>
+      
 
       <div className="notice" style={{ marginBottom: "16px" }}>
         <strong>Fluxo de Atas e Estatuto:</strong> As atas são redigidas após a
