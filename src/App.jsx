@@ -319,37 +319,6 @@ function AssociacaoView({ session }) {
         </button>
       </div>
 
-      <div className="pillars-grid" style={{ display: "grid", gap: "12px", marginBottom: "16px" }}>
-        <article className="form-card">
-          <h3>Missão</h3>
-          <p className="muted">
-            Representar, unir e defender os interesses dos moradores do Beira Rio,
-            buscando melhorias na infraestrutura, no bem-estar e na qualidade de
-            vida da nossa comunidade.
-          </p>
-        </article>
-
-        <article className="form-card">
-          <h3>Visão</h3>
-          <p className="muted">
-            Ser uma associação referência em participação comunitária,
-            transparência e conquistas, tornando o Beira Rio um bairro ainda
-            melhor para todos.
-          </p>
-        </article>
-
-        <article className="form-card">
-          <h3>Valores</h3>
-          <ul className="muted" style={{ margin: "6px 0 0", paddingLeft: "18px" }}>
-            <li>União e Solidariedade</li>
-            <li>Transparência</li>
-            <li>Respeito</li>
-            <li>Responsabilidade</li>
-            <li>Trabalho em Equipe</li>
-            <li>Compromisso com a Comunidade</li>
-          </ul>
-        </article>
-      </div>
 
       <div className="notice" style={{ marginBottom: "16px" }}>
         <strong>Fluxo de Atas e Estatuto:</strong> As atas são redigidas após a
