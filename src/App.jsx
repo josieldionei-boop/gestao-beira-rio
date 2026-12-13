@@ -67,7 +67,7 @@ function DefesaCivilView({ onNovaOcorrencia }) {
         alignItems: "center",
         gap: "18px",
         marginBottom: "16px",
-      }}
+      }} 
       <img
         src="/IMG_8333115c-94bc-47a9-85d4-44825a64ceec.png"
         alt="Alertas da Defesa Civil Paraná — Prevenção, Informação e Segurança"
@@ -77,7 +77,7 @@ function DefesaCivilView({ onNovaOcorrencia }) {
           objectFit: "contain",
           borderRadius: "999px",
           flexShrink: 0,
-        }}
+        }}>
       />
       <div style={{ flex: "1 1 240px" }}>
         <p className="eyebrow">DEFESA CIVIL SOMOS TODOS NÓS</p>
