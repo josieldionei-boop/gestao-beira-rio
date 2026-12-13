@@ -1,0 +1,10 @@
+{
+  "name": "Gestão Comunitária Beira Rio",
+  "short_name": "Gestão Beira Rio",
+  "description": "Painel pessoal de gestão comunitária",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#142b45",
+  "icons": [{"src":"/brasao.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

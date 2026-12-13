@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+ <path fill="#142b45" stroke="#c9a64b" stroke-width="9" d="M128 12 222 48v72c0 62-38 101-94 124-56-23-94-62-94-124V48z"/>
+ <path fill="none" stroke="#e4c66f" stroke-width="7" d="M65 105h126M77 132h102M91 159h74"/>
+ <path fill="#e4c66f" d="M128 54 145 87h-34zM128 180c-18-14-35-12-48 1 15 23 32 29 48 34 16-5 33-11 48-34-13-13-30-15-48-1z"/>
+ <text x="128" y="224" text-anchor="middle" font-family="Arial" font-size="13" fill="#fff">BEIRA RIO</text>
+</svg>
