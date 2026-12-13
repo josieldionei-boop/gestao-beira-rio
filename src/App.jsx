@@ -67,7 +67,7 @@ function DefesaCivilView({ onNovaOcorrencia }) {
         alignItems: "center",
         gap: "18px",
         marginBottom: "16px",
-      }} 
+      }}>
       <img
         src="/IMG_8333115c-94bc-47a9-85d4-44825a64ceec.png"
         alt="Alertas da Defesa Civil Paraná — Prevenção, Informação e Segurança"
