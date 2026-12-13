@@ -616,7 +616,7 @@ export function App() {
         setForm({title:"",category:"Defesa Civil",location:"Beira Rio - Araucária",description:"",status:"Recebida",priority:"Urgente"});
         setSection("Demandas");
         setShowForm(true);
-      }}/>  : section==="Elo Animal" ? (
+      />  : section==="Elo Animal" ? (
         <EloAnimal
           items={items.filter(x => x.category === "Proteção animal")}
           onCreateDemand={createQuickDemand}
@@ -624,7 +624,7 @@ export function App() {
         />
       ) : section === "Associação" ? (
   <AssociacaoView session={session} />
-) : section === "Documentos" ? (
+) {: section === "Documentos" ? (
   <section className="association-module">
     <div className="section-heading">
       <div>
