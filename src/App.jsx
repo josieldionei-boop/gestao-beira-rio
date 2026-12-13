@@ -36,7 +36,7 @@ function Auth({ onSession }) {
   </section></main>;
 }
 
-function App() {
+export function App() {
   const [session,setSession] = useState(null); const [section,setSection] = useState("Painel");
   const [items,setItems] = useState([]); const [loading,setLoading] = useState(false);
   const [search,setSearch] = useState(""); const [showForm,setShowForm] = useState(false);
