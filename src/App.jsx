@@ -622,9 +622,9 @@ export function App() {
           onCreateDemand={createQuickDemand}
           updateStatus={updateStatus}
         />
-      ) : section === "Associação" ? (
+      : section === "Associação" ? (
   <AssociacaoView session={session} />
-) {: section === "Documentos" ? (
+) : section === "Documentos" ? (
   <section className="association-module">
     <div className="section-heading">
       <div>
