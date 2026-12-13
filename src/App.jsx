@@ -78,7 +78,7 @@ function DefesaCivilView({ onNovaOcorrencia }) {
           borderRadius: "999px",
           flexShrink: 0,
         }}>
-      /> 
+        />
       <div style={{ flex: "1 1 240px" }}>
         <p className="eyebrow">DEFESA CIVIL SOMOS TODOS NÓS</p>
         <h3 style={{ marginTop: "4px" }}>Prevenção, informação e segurança no Beira Rio</h3>
@@ -87,7 +87,7 @@ function DefesaCivilView({ onNovaOcorrencia }) {
         </p>
       </div>
     </div>
-      
+    
     <div className="section-heading">
       <div>
         <h3>Monitoramento e Defesa Civil</h3>
