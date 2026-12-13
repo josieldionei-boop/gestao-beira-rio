@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase, configured } from "./lib/supabase";
-import { LayoutDashboard, ClipboardList, FileText, ShieldCheck, PawPrint, Users, CalendarDays, Folder, LogOut, Plus, Search, RefreshCw, CheckCircle2, Clock3, Menu, X, ExternalLink, AlertTriangle, Stethoscope, Copy, Check } from "lucide-react";
+import { LayoutDashboard, ClipboardList, FileText, ShieldCheck, PawPrint, Users, CalendarDays, Folder, LogOut, Plus, Search, RefreshCw, CheckCircle2, Clock3, Menu, X, ExternalLink, AlertTriangle, Stethoscope, Copy, Check, PhoneCall, MessageSquare } from "lucide-react";
 
 const sections = [
   ["Painel", LayoutDashboard], ["Demandas", ClipboardList], ["Ofícios", FileText],
