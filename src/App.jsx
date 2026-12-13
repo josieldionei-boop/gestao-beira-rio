@@ -685,7 +685,7 @@ export function App() {
           </div>
         ))}
       </div>
-    </section>)
+    </div>)
 
   : <section className="coming">
     
