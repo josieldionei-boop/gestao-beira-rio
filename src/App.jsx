@@ -132,6 +132,446 @@ function DefesaCivilView({ onNovaOcorrencia }) {
     </div>
   </>;
 }
+function AssociacaoView({ session }) {
+  const [notices, setNotices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [feedbackMsg, setFeedbackMsg] = useState("");
+  const [filterType, setFilterType] = useState("Todos");
+  const [copiedId, setCopiedId] = useState("");
+
+  const [form, setForm] = useState({
+    notice_type: "Convocacao",
+    title: "",
+    event_date: "",
+    event_time: "",
+    location: "",
+    agenda: "",
+    status: "Convocado",
+    minute_status: "Pendente"
+  });
+
+  async function loadNotices() {
+    setLoading(true);
+    setErrorMsg("");
+    try {
+      const { data, error } = await supabase
+        .from("association_notices")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        setErrorMsg(error.message);
+      } else {
+        setNotices(data || []);
+      }
+    } catch {
+      setErrorMsg("Não foi possível carregar o mural da associação.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadNotices();
+  }, []);
+
+  async function handleAddNotice(e) {
+    e.preventDefault();
+    if (!form.title.trim()) return;
+
+    setSaving(true);
+    setErrorMsg("");
+    setFeedbackMsg("");
+
+    try {
+      const payload = {
+        notice_type: form.notice_type,
+        title: form.title.trim(),
+        event_date: form.event_date.trim(),
+        event_time: form.event_time.trim(),
+        location: form.location.trim(),
+        agenda: form.agenda.trim(),
+        status: form.status,
+        minute_status: form.minute_status,
+        created_by: session?.user?.email || "Diretoria"
+      };
+
+      const { error } = await supabase
+        .from("association_notices")
+        .insert([payload]);
+
+      if (error) {
+        setErrorMsg(error.message);
+      } else {
+        setForm({
+          notice_type: "Convocacao",
+          title: "",
+          event_date: "",
+          event_time: "",
+          location: "",
+          agenda: "",
+          status: "Convocado",
+          minute_status: "Pendente"
+        });
+        setFeedbackMsg("Registo guardado no mural da associação.");
+        await loadNotices();
+      }
+    } catch {
+      setErrorMsg("Erro ao guardar o registo.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleStatusChange(id, nextStatus) {
+    setErrorMsg("");
+    const { error } = await supabase
+      .from("association_notices")
+      .update({ status: nextStatus })
+      .eq("id", id);
+
+    if (error) {
+      setErrorMsg(error.message);
+    } else {
+      await loadNotices();
+    }
+  }
+
+  async function handleMinuteStatusChange(id, nextMinuteStatus) {
+    setErrorMsg("");
+    const { error } = await supabase
+      .from("association_notices")
+      .update({ minute_status: nextMinuteStatus })
+      .eq("id", id);
+
+    if (error) {
+      setErrorMsg(error.message);
+    } else {
+      await loadNotices();
+    }
+  }
+
+  async function handleDeleteNotice(id) {
+    setErrorMsg("");
+    const { error } = await supabase
+      .from("association_notices")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      setErrorMsg(error.message);
+    } else {
+      await loadNotices();
+    }
+  }
+
+  function buildShareText(item) {
+    const linhas = [
+      `*Associação de Moradores Beira Rio — ${item.notice_type}*`,
+      `*${item.title}*`
+    ];
+    if (item.event_date || item.event_time) {
+      linhas.push(`Data/Hora: ${item.event_date || "A confirmar"} ${item.event_time ? `às ${item.event_time}` : ""}`.trim());
+    }
+    if (item.location) {
+      linhas.push(`Local: ${item.location}`);
+    }
+    if (item.agenda) {
+      linhas.push(`\nPauta / Detalhes:\n${item.agenda}`);
+    }
+    linhas.push(`\n_Juntos somos mais fortes! — Campina da Barra, Araucária/PR_`);
+    return linhas.join("\n");
+  }
+
+  async function handleCopyText(item) {
+    const text = buildShareText(item);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(item.id);
+      setTimeout(() => setCopiedId(""), 2000);
+    } catch {
+      setFeedbackMsg("Não foi possível copiar automaticamente neste dispositivo.");
+    }
+  }
+
+  const visibleNotices =
+    filterType === "Todos"
+      ? notices
+      : notices.filter((item) => item.notice_type === filterType);
+    return (
+    <section className="association-module">
+      <div className="section-heading">
+        <div>
+          <h2>Associação de Moradores Beira Rio</h2>
+          <p className="muted">
+            Campina da Barra — Araucária/PR • Juntos somos mais fortes!
+          </p>
+        </div>
+        <button
+          type="button"
+          className="secondary"
+          onClick={loadNotices}
+          disabled={loading}
+        >
+          {loading ? "A atualizar..." : "Atualizar mural"}
+        </button>
+      </div>
+
+      <div className="pillars-grid" style={{ display: "grid", gap: "12px", marginBottom: "16px" }}>
+        <article className="form-card">
+          <h3>Missão</h3>
+          <p className="muted">
+            Representar, unir e defender os interesses dos moradores do Beira Rio,
+            buscando melhorias na infraestrutura, no bem-estar e na qualidade de
+            vida da nossa comunidade.
+          </p>
+        </article>
+
+        <article className="form-card">
+          <h3>Visão</h3>
+          <p className="muted">
+            Ser uma associação referência em participação comunitária,
+            transparência e conquistas, tornando o Beira Rio um bairro ainda
+            melhor para todos.
+          </p>
+        </article>
+
+        <article className="form-card">
+          <h3>Valores</h3>
+          <ul className="muted" style={{ margin: "6px 0 0", paddingLeft: "18px" }}>
+            <li>União e Solidariedade</li>
+            <li>Transparência</li>
+            <li>Respeito</li>
+            <li>Responsabilidade</li>
+            <li>Trabalho em Equipe</li>
+            <li>Compromisso com a Comunidade</li>
+          </ul>
+        </article>
+      </div>
+
+      <div className="notice" style={{ marginBottom: "16px" }}>
+        <strong>Fluxo de Atas e Estatuto:</strong> As atas são redigidas após a
+        sessão, lidas e votadas na próxima assembleia (~30 dias depois) e, só
+        após aprovadas, entram na aba <strong>Documentos</strong> — onde também
+        fica o <strong>Estatuto</strong>. Aqui no mural ficam as convocações,
+        chamados de reunião e avisos da diretoria.
+      </div>
+
+      <form className="form-card" onSubmit={handleAddNotice} style={{ marginBottom: "16px" }}>
+        <h3>Novo registo no mural</h3>
+        <p className="muted">
+          Registe convocações de assembleia, chamados de reunião ou avisos
+          para apoio da diretoria e divulgação nos grupos.
+        </p>
+
+        <div className="form-grid">
+          <label>
+            Tipo de registo
+            <select
+              value={form.notice_type}
+              onChange={(e) => setForm({ ...form, notice_type: e.target.value })}
+            >
+              <option value="Convocacao">Convocação de Assembleia</option>
+              <option value="Reuniao">Chamado de Reunião</option>
+              <option value="Aviso">Aviso Geral</option>
+            </select>
+          </label>
+
+          <label>
+            Título *
+            <input
+              type="text"
+              required
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              placeholder="Ex.: Convocação — Assembleia Geral Ordinária"
+            />
+          </label>
+
+          <label>
+            Data
+            <input
+              type="text"
+              value={form.event_date}
+              onChange={(e) => setForm({ ...form, event_date: e.target.value })}
+              placeholder="Ex.: 25/01/2027"
+            />
+          </label>
+
+          <label>
+            Horário
+            <input
+              type="text"
+              value={form.event_time}
+              onChange={(e) => setForm({ ...form, event_time: e.target.value })}
+              placeholder="Ex.: 19h30 (1ª chamada)"
+            />
+          </label>
+
+          <label>
+            Local / Link
+            <input
+              type="text"
+              value={form.location}
+              onChange={(e) => setForm({ ...form, location: e.target.value })}
+              placeholder="Ex.: Associação / Salão comunitário"
+            />
+          </label>
+
+          <label>
+            Situação do aviso
+            <select
+              value={form.status}
+              onChange={(e) => setForm({ ...form, status: e.target.value })}
+            >
+              <option value="Convocado">Convocado</option>
+              <option value="Publicado">Publicado</option>
+              <option value="Realizado">Realizado</option>
+              <option value="Encerrado">Encerrado</option>
+            </select>
+          </label>
+
+          <label>
+            Ciclo da ata
+            <select
+              value={form.minute_status}
+              onChange={(e) => setForm({ ...form, minute_status: e.target.value })}
+            >
+              <option value="Pendente">Pendente (aguarda sessão / ~30 dias)</option>
+              <option value="Em redacao">Ata em redação</option>
+              <option value="Em votacao">Aguardando votação na próxima sessão</option>
+              <option value="Aprovada">Aprovada e enviada para Documentos</option>
+            </select>
+          </label>
+
+          <label className="span2">
+            Pauta / Texto base para divulgação
+            <textarea
+              rows="4"
+              value={form.agenda}
+              onChange={(e) => setForm({ ...form, agenda: e.target.value })}
+              placeholder="Escreva a pauta, orientações aos moradores ou texto base para copiar nos grupos..."
+            />
+          </label>
+        </div>
+
+        <div className="actions">
+          <button type="submit" className="primary" disabled={saving}>
+            {saving ? "A guardar..." : "Publicar no mural"}
+          </button>
+        </div>
+
+        {feedbackMsg && <p className="notice" style={{ marginTop: "12px" }}>{feedbackMsg}</p>}
+        {errorMsg && <p className="error" style={{ marginTop: "12px" }}>{errorMsg}</p>}
+      </form>
+
+      <div className="section-heading">
+        <div>
+          <h3>Mural da Diretoria</h3>
+          <p className="muted">
+            Beira Rio unido por uma comunidade mais forte, segura e feliz!
+          </p>
+        </div>
+        <label>
+          Filtrar tipo
+          <select
+            value={filterType}
+            onChange={(e) => setFilterType(e.target.value)}
+          >
+            <option value="Todos">Todos</option>
+            <option value="Convocacao">Convocação de Assembleia</option>
+            <option value="Reuniao">Chamado de Reunião</option>
+            <option value="Aviso">Aviso Geral</option>
+          </select>
+        </label>
+      </div>
+
+      {loading ? (
+        <p className="muted">A carregar registos...</p>
+      ) : visibleNotices.length === 0 ? (
+        <p className="muted">Nenhum registo encontrado neste filtro.</p>
+      ) : (
+        <div style={{ display: "grid", gap: "12px" }}>
+          {visibleNotices.map((item) => (
+            <article key={item.id} className="form-card">
+              <div style={{ display: "flex", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" }}>
+                <strong>{item.notice_type}</strong>
+                <span>{item.status}</span>
+              </div>
+
+              <h4 style={{ margin: "6px 0" }}>{item.title}</h4>
+
+              {(item.event_date || item.event_time || item.location) && (
+                <p className="muted" style={{ margin: "4px 0" }}>
+                  {item.event_date ? `Data: ${item.event_date}` : ""}
+                  {item.event_time ? ` • Hora: ${item.event_time}` : ""}
+                  {item.location ? ` • Local: ${item.location}` : ""}
+                </p>
+              )}
+
+              {item.agenda && (
+                <p style={{ whiteSpace: "pre-line", margin: "8px 0" }}>
+                  {item.agenda}
+                </p>
+              )}
+
+              <p className="muted" style={{ fontSize: "0.9rem", margin: "6px 0" }}>
+                Ata: <strong>{item.minute_status}</strong>
+              </p>
+
+              <div className="form-grid" style={{ marginTop: "8px" }}>
+                <label>
+                  Alterar situação
+                  <select
+                    value={item.status}
+                    onChange={(e) => handleStatusChange(item.id, e.target.value)}
+                  >
+                    <option value="Convocado">Convocado</option>
+                    <option value="Publicado">Publicado</option>
+                    <option value="Realizado">Realizado</option>
+                    <option value="Encerrado">Encerrado</option>
+                  </select>
+                </label>
+
+                <label>
+                  Atualizar ciclo da ata
+                  <select
+                    value={item.minute_status}
+                    onChange={(e) => handleMinuteStatusChange(item.id, e.target.value)}
+                  >
+                    <option value="Pendente">Pendente (aguarda sessão / ~30 dias)</option>
+                    <option value="Em redacao">Ata em redação</option>
+                    <option value="Em votacao">Aguardando votação na próxima sessão</option>
+                    <option value="Aprovada">Aprovada e enviada para Documentos</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="actions" style={{ marginTop: "10px" }}>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => handleCopyText(item)}
+                >
+                  {copiedId === item.id ? "Texto copiado!" : "Copiar texto para grupo"}
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => handleDeleteNotice(item.id)}
+                >
+                  Excluir
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
 
 export function App() {
   const [session,setSession] = useState(null); const [section,setSection] = useState("Painel");
