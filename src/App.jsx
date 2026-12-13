@@ -624,7 +624,68 @@ export function App() {
         />
       ) : section === "Associação" ? (
   <AssociacaoView session={session} />
-) : (
+) : section === "Documentos" ? (
+  <section className="association-module">
+    <div className="section-heading">
+      <div>
+        <h2>Documentos oficiais</h2>
+        <p className="muted">Estatuto Social e atas de assembleia em PDF.</p>
+      </div>
+    </div>
+
+    <div className="form-card" style={{ marginBottom: "16px" }}>
+      <h3>Estatuto Social</h3>
+      <p className="muted">Associação de Moradores Comunidade Beira Rio — documento oficial.</p>
+      <a
+        className="secondary"
+        href="/ESTATUTO%20ATUALIZADO.docx"
+        download="ESTATUTO ATUALIZADO.docx"
+      >
+        Baixar Estatuto (.docx)
+      </a>
+    </div>
+
+    <div className="form-card">
+      <h3>Enviar ata em PDF</h3>
+      <p className="muted">Selecione o arquivo PDF exportado do Google Docs para adicionar à lista.</p>
+      <input
+        type="file"
+        accept="application/pdf,.pdf"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const next = [
+              {
+                id: Date.now(),
+                name: file.name,
+                date: new Date().toLocaleDateString("pt-BR"),
+                dataUrl: reader.result,
+              },
+              ...(JSON.parse(localStorage.getItem("beira_rio_atas_pdf") || "[]")),
+            ];
+            localStorage.setItem("beira_rio_atas_pdf", JSON.stringify(next));
+            setSection("Documentos");
+          };
+          reader.readAsDataURL(file);
+          e.target.value = "";
+        }}
+      />
+      <div style={{ marginTop: "12px", display: "grid", gap: "8px" }}>
+        {JSON.parse(localStorage.getItem("beira_rio_atas_pdf") || "[]").map((ata) => (
+          <div key={ata.id} className="notice" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+            <span>
+              <strong>{ata.name}</strong> — {ata.date}
+            </span>
+            <a href={ata.dataUrl} download={ata.name} className="secondary">
+              Baixar PDF
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>)
+
   <section className="coming">
     
 <div className="coming-icon">{React.createElement(sections.find(s=>s[0]===section)?.[1]||Folder,{size:30})}</div><p className="eyebrow">MÓDULO PLANEJADO</p><h2>{section}</h2><p>Este módulo faz parte da estrutura da Gestão Comunitária Beira Rio e será desenvolvido na próxima etapa. Os dados deste módulo ainda não são cadastrados nesta versão.</p></section>)}
