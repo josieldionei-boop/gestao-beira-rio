@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase, configured } from "./lib/supabase";
-import { LayoutDashboard, ClipboardList, FileText, ShieldCheck, PawPrint, Users, CalendarDays, Folder, LogOut, Plus, Search, RefreshCw, CheckCircle2, Clock3, Menu, X, AlertTriangle, PhoneCall, MessageSquare, ExternalLink } from "lucide-react";
+import { LayoutDashboard, ClipboardList, FileText, ShieldCheck, PawPrint, Users, CalendarDays, Folder, LogOut, Plus, Search, RefreshCw, CheckCircle2, Clock3, Menu, X, ExternalLink, AlertTriangle, Stethoscope, Copy, Check } from "lucide-react";
 
 const sections = [
   ["Painel", LayoutDashboard], ["Demandas", ClipboardList], ["Ofícios", FileText],
@@ -10,6 +10,8 @@ const sections = [
 const categories = ["Infraestrutura","Meio ambiente","Assistência social","Saúde","Proteção animal","Defesa Civil","Educação","Outros"];
 const statuses = ["Recebida","Em andamento","Aguardando resposta","Resolvida"];
 const date = (v) => v ? new Date(v).toLocaleDateString("pt-BR") : "—";
+const WHATSAPP_MEIO_AMBIENTE = "554136147483";
+const ATENDE_NET_ARAUCARIA = "https://araucaria.atende.net/";
 
 function Auth({ onSession }) {
   const [email,setEmail] = useState(""); const [password,setPassword] = useState("");
@@ -158,6 +160,14 @@ export function App() {
   if(!configured) return <main className="setup"><img src="/brasao.svg"/><p className="eyebrow">PRIMEIRA CONFIGURAÇÃO</p><h1>Gestão Comunitária Beira Rio</h1><p>O aplicativo está instalado no projeto, mas ainda precisa ser conectado ao seu banco de dados Supabase.</p><ol><li>Crie um projeto no Supabase.</li><li>Copie a URL e a chave pública (anon/publishable).</li><li>Crie o arquivo <code>.env</code> a partir de <code>.env.example</code>.</li><li>Execute o script <code>supabase/schema.sql</code> no SQL Editor.</li></ol><p className="warning">Não coloque a chave service_role no aplicativo. Ela é secreta.</p></main>;
   if(!session) return <Auth onSession={setSession}/>;
   const count=(s)=>items.filter(x=>x.status===s).length;
+    async function createQuickDemand(newItem) {
+    setError("");
+    const { error } = await supabase.from("demands").insert({ ...newItem, created_by: session.user.id });
+    if (error) { setError(error.message); return false; }
+    await load();
+    return true;
+    }
+  
   return <div className="app-shell">
     <aside className={`sidebar ${mobileNav?"open":""}`}>
       <div className="brand"><img src="/brasao.svg"/><div><b>GESTÃO COMUNITÁRIA</b><strong>BEIRA RIO</strong><small>ARAUCÁRIA • PR</small></div><button className="close-nav" onClick={()=>setMobileNav(false)}><X/></button></div>
@@ -182,11 +192,480 @@ export function App() {
         setForm({title:"",category:"Defesa Civil",location:"Beira Rio - Araucária",description:"",status:"Recebida",priority:"Urgente"});
         setSection("Demandas");
         setShowForm(true);
-      }}/> : <section className="coming"><div className="coming-icon">{React.createElement(sections.find(s=>s[0]===section)?.[1]||Folder,{size:30})}</div><p className="eyebrow">MÓDULO PLANEJADO</p><h2>{section}</h2><p>Este módulo faz parte da estrutura da Gestão Comunitária Beira Rio e será desenvolvido na próxima etapa. Os dados deste módulo ainda não são cadastrados nesta versão.</p></section>}
+      }}/>  : section==="Elo Animal" ? (
+        <EloAnimal
+          items={items.filter(x => x.category === "Proteção animal")}
+          onCreateDemand={createQuickDemand}
+          updateStatus={updateStatus}
+        />
+      ) : <section className="coming">
+div className="coming-icon">{React.createElement(sections.find(s=>s[0]===section)?.[1]||Folder,{size:30})}</div><p className="eyebrow">MÓDULO PLANEJADO</p><h2>{section}</h2><p>Este módulo faz parte da estrutura da Gestão Comunitária Beira Rio e será desenvolvido na próxima etapa. Os dados deste módulo ainda não são cadastrados nesta versão.</p></section>}
       <footer>GESTÃO COMUNITÁRIA BEIRA RIO <span>•</span> Trabalho que se vê, confiança que se sente.</footer>
     </main>
   </div>;
+   
+
+
+  
 }
 function Stat({icon,label,value}){return <article className="stat-card"><div className="stat-icon">{icon}</div><div><strong>{value}</strong><span>{label}</span></div></article>}
 function DemandTable({items,updateStatus}){return <div className="table-card">{items.length===0?<p className="empty">Nenhuma demanda cadastrada ainda.</p>:<div className="table-scroll"><table><thead><tr><th>Demanda</th><th>Categoria</th><th>Local</th><th>Situação</th><th>Atualizar</th></tr></thead><tbody>{items.map(x=><tr key={x.id}><td><b>{x.title}</b><small>{date(x.created_at)} • {x.priority}</small></td><td>{x.category}</td><td>{x.location||"—"}</td><td><span className={`status ${x.status==="Resolvida"?"done":x.status==="Em andamento"?"progress":""}`}>{x.status}</span></td><td><select value={x.status} onChange={e=>updateStatus(x.id,e.target.value)}>{statuses.map(s=><option key={s}>{s}</option>)}</select></td></tr>)}</tbody></table></div>}</div>}
+function EloAnimal({ items, onCreateDemand, updateStatus }) {
+  const [tab, setTab] = useState("whatsapp");
+  const [copiedId, setCopiedId] = useState("");
 
+  const [location, setLocation] = useState("");
+  const [situation, setSituation] = useState("Atendimento veterinário urgente");
+  const [details, setDetails] = useState("");
+  const [waNotice, setWaNotice] = useState("");
+  const [savingWa, setSavingWa] = useState(false);
+
+  const [faForm, setFaForm] = useState({
+    animal: "",
+    location: "",
+    condition: "",
+    procedures: "",
+    outcome: "Encaminhado para veterinário (SMMA)",
+    attendant: "",
+  });
+  const [faNotice, setFaNotice] = useState("");
+  const [savingFa, setSavingFa] = useState(false);
+
+  const [alertForm, setAlertForm] = useState({
+    type: "ANIMAL PERDIDO",
+    title: "",
+    location: "",
+    contact: "",
+    description: "",
+  });
+  const [alertNotice, setAlertNotice] = useState("");
+  const [savingAlert, setSavingAlert] = useState(false);
+
+  const activeAlerts = useMemo(
+    () => items.filter((x) => x.title?.startsWith("[ALERTA]") && x.status !== "Resolvida"),
+    [items]
+  );
+
+  const messageText = [
+    "Olá! Contato via aplicativo Gestão Comunitária Beira Rio (Elo Animal).",
+    `Solicitação: ${situation}`,
+    location ? `Localização: ${location}` : "Localização: (informar rua/bairro)",
+    details ? `Detalhes: ${details}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const whatsappUrl = `https://wa.me/${WHATSAPP_MEIO_AMBIENTE}?text=${encodeURIComponent(messageText)}`;
+
+  const firstAidReportText = [
+    "RELATÓRIO DE ATENDIMENTO DE PRIMEIROS SOCORROS — ELO ANIMAL",
+    `Data: ${new Date().toLocaleDateString("pt-BR")}`,
+    `Animal / Porte: ${faForm.animal || "Não informado"}`,
+    `Local do resgate/atendimento: ${faForm.location || "Beira Rio"}`,
+    `Condição clínica / Sintomas: ${faForm.condition || "Não informado"}`,
+    `Procedimentos realizados: ${faForm.procedures || "Não informado"}`,
+    `Encaminhamento / Destino: ${faForm.outcome}`,
+    faForm.attendant ? `Responsável pelo atendimento: ${faForm.attendant}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  function copyText(text, key) {
+    navigator.clipboard?.writeText(text);
+    setCopiedId(key);
+    setTimeout(() => setCopiedId(""), 2200);
+  }
+
+  async function handleSaveWaDemand() {
+    setWaNotice("");
+    setSavingWa(true);
+    const ok = await onCreateDemand({
+      title: `[ACIONAMENTO] ${situation}`,
+      category: "Proteção animal",
+      location,
+      description: details || messageText,
+      status: "Recebida",
+      priority: situation.toLowerCase().includes("urgente") || situation.toLowerCase().includes("ferido") ? "Urgente" : "Alta",
+    });
+    setSavingWa(false);
+    if (ok) setWaNotice("Acionamento registrado no histórico do Elo Animal.");
+  }
+
+  async function handleSaveFirstAid(e) {
+    e.preventDefault();
+    setFaNotice("");
+    setSavingFa(true);
+    const ok = await onCreateDemand({
+      title: `[PRIMEIROS SOCORROS] ${faForm.animal || "Atendimento animal"}`,
+      category: "Proteção animal",
+      location: faForm.location,
+      description: firstAidReportText,
+      status: faForm.outcome.includes("Liberado") ? "Resolvida" : "Em andamento",
+      priority: "Alta",
+    });
+    setSavingFa(false);
+    if (ok) {
+      setFaNotice("Relatório de primeiros socorros salvo com sucesso!");
+      setFaForm({
+        animal: "",
+        location: "",
+        condition: "",
+        procedures: "",
+        outcome: "Encaminhado para veterinário (SMMA)",
+        attendant: "",
+      });
+    }
+  }
+
+  async function handleSaveAlert(e) {
+    e.preventDefault();
+    setAlertNotice("");
+    setSavingAlert(true);
+    const fullDesc = [
+      alertForm.description,
+      alertForm.contact ? `Contato: ${alertForm.contact}` : null,
+    ]
+      .filter(Boolean)
+      .join(" • ");
+
+    const ok = await onCreateDemand({
+      title: `[ALERTA] ${alertForm.type}: ${alertForm.title}`,
+      category: "Proteção animal",
+      location: alertForm.location,
+      description: fullDesc,
+      status: "Recebida",
+      priority: "Urgente",
+    });
+    setSavingAlert(false);
+    if (ok) {
+      setAlertNotice("Aviso publicado no Mural de Alertas!");
+      setAlertForm({
+        type: "ANIMAL PERDIDO",
+        title: "",
+        location: "",
+        contact: "",
+        description: "",
+      });
+    }
+  }
+
+  return (
+    <section className="elo-wrap">
+      <div className="elo-hero">
+        <div>
+          <p className="eyebrow gold">ELO ANIMAL • PROTEÇÃO E BEM-ESTAR ANIMAL</p>
+          <h3>Central de Atendimento e Proteção Animal</h3>
+          <p className="muted">
+            Acione o veterinário da Secretaria de Meio Ambiente, acesse o protocolo de castração da Prefeitura de Araucária, registre primeiros socorros e publique alertas comunitários.
+          </p>
+        </div>
+        <div className="elo-hero-actions">
+          <a
+            className="primary elo-wa-btn"
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            WhatsApp Veterinário (SMMA)
+          </a>
+          <a
+            className="elo-atende-btn"
+            href={ATENDE_NET_ARAUCARIA}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ExternalLink size={16} /> Cadastro Castração (Atende.Net)
+          </a>
+        </div>
+      </div>
+
+      {activeAlerts.length > 0 && (
+        <div className="elo-alerts-banner">
+          <div className="elo-alerts-header">
+            <AlertTriangle size={20} />
+            <strong>MURAL DE AVISOS URGENTES ({activeAlerts.length})</strong>
+          </div>
+          <div className="elo-alerts-grid">
+            {activeAlerts.map((al) => {
+              const shareMsg = `🚨 *AVISO ELO ANIMAL - BEIRA RIO* 🚨\n*${al.title.replace("[ALERTA] ", "")}*\n📍 Local: ${al.location || "Beira Rio"}\n📝 ${al.description || ""}\n📅 Data: ${date(al.created_at)}`;
+              return (
+                <article key={al.id} className="elo-alert-card">
+                  <div className="elo-alert-top">
+                    <span className="elo-alert-badge">ATENÇÃO</span>
+                    <small>{date(al.created_at)}</small>
+                  </div>
+                  <h4>{al.title.replace("[ALERTA] ", "")}</h4>
+                  {al.location && <p className="elo-alert-loc">📍 {al.location}</p>}
+                  {al.description && <p className="elo-alert-desc">{al.description}</p>}
+                  <div className="elo-alert-actions">
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => copyText(shareMsg, al.id)}
+                    >
+                      {copiedId === al.id ? <><Check size={14} /> Copiado!</> : <><Copy size={14} /> Copiar p/ WhatsApp</>}
+                    </button>
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => updateStatus(al.id, "Resolvida")}
+                    >
+                      Encerrar aviso
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="elo-tabs">
+        <button
+          type="button"
+          className={tab === "whatsapp" ? "elo-tab active" : "elo-tab"}
+          onClick={() => setTab("whatsapp")}
+        >
+          1. Acionar Veterinário (WhatsApp)
+        </button>
+        <button
+          type="button"
+          className={tab === "primeiros-socorros" ? "elo-tab active" : "elo-tab"}
+          onClick={() => setTab("primeiros-socorros")}
+        >
+          <Stethoscope size={16} /> 2. Relatório de Primeiros Socorros
+        </button>
+        <button
+          type="button"
+          className={tab === "avisos" ? "elo-tab active" : "elo-tab"}
+          onClick={() => setTab("avisos")}
+        >
+          <AlertTriangle size={16} /> 3. Publicar Aviso (Perdido / Adoção)
+        </button>
+      </div>
+
+      {tab === "whatsapp" && (
+        <div className="form-card">
+          <h3>Acionamento Rápido — Secretaria de Meio Ambiente (41) 3614-7483</h3>
+          <p className="muted" style={{ marginTop: 4 }}>
+            Preencha os dados abaixo para gerar a mensagem pronta para o WhatsApp da equipe veterinária.
+          </p>
+          <div className="form-grid">
+            <label>
+              Tipo de acionamento
+              <select value={situation} onChange={(e) => setSituation(e.target.value)}>
+                <option>Atendimento veterinário urgente</option>
+                <option>Animal ferido / atropelado</option>
+                <option>Suspeita de maus-tratos</option>
+                <option>Animal comunitário / orientação</option>
+                <option>Resgate de filhotes / ninhada</option>
+              </select>
+            </label>
+            <label>
+              Localização (rua, número ou referência)
+              <input
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="Ex.: Beira Rio, próximo à praça..."
+              />
+            </label>
+            <label className="span2">
+              Observações para o veterinário
+              <textarea
+                rows="3"
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
+                placeholder="Descreva o porte do animal, estado de saúde ou urgência..."
+              />
+            </label>
+          </div>
+
+          <div className="elo-preview">
+            <small>PRÉ-VISUALIZAÇÃO DA MENSAGEM (WHATSAPP: (41) 3614-7483)</small>
+            <pre>{messageText}</pre>
+          </div>
+
+          <div className="actions">
+            <a
+              className="primary elo-wa-btn"
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Abrir WhatsApp com mensagem
+            </a>
+            <button type="button" className="secondary" onClick={handleSaveWaDemand} disabled={savingWa}>
+              {savingWa ? "Salvando..." : "Salvar no histórico"}
+            </button>
+          </div>
+          {waNotice && <p className="notice" style={{ marginTop: 12 }}>{waNotice}</p>}
+        </div>
+      )}
+
+      {tab === "primeiros-socorros" && (
+        <form className="form-card" onSubmit={handleSaveFirstAid}>
+          <h3>Relatório de Atendimento de Primeiros Socorros</h3>
+          <p className="muted" style={{ marginTop: 4 }}>
+            Documente os atendimentos emergenciais realizados pelo projeto Elo Animal no Beira Rio.
+          </p>
+          <div className="form-grid">
+            <label>
+              Animal / Espécie / Porte *
+              <input
+                required
+                value={faForm.animal}
+                onChange={(e) => setFaForm({ ...faForm, animal: e.target.value })}
+                placeholder="Ex.: Cão sem raça definida, porte médio, pelagem caramelo"
+              />
+            </label>
+            <label>
+              Local do resgate / atendimento *
+              <input
+                required
+                value={faForm.location}
+                onChange={(e) => setFaForm({ ...faForm, location: e.target.value })}
+                placeholder="Rua / ponto de referência"
+              />
+            </label>
+            <label className="span2">
+              Condição clínica observada / Sintomas *
+              <textarea
+                required
+                rows="2"
+                value={faForm.condition}
+                onChange={(e) => setFaForm({ ...faForm, condition: e.target.value })}
+                placeholder="Ex.: Ferimento na pata traseira, desidratação, apatia, suspeita de atropelamento..."
+              />
+            </label>
+            <label className="span2">
+              Procedimentos de primeiros socorros realizados *
+              <textarea
+                required
+                rows="3"
+                value={faForm.procedures}
+                onChange={(e) => setFaForm({ ...faForm, procedures: e.target.value })}
+                placeholder="Ex.: Contenção segura, limpeza de ferimento, estancamento, hidratação oral..."
+              />
+            </label>
+            <label>
+              Encaminhamento / Destino
+              <select
+                value={faForm.outcome}
+                onChange={(e) => setFaForm({ ...faForm, outcome: e.target.value })}
+              >
+                <option>Encaminhado para veterinário (SMMA)</option>
+                <option>Em observação / lar temporário</option>
+                <option>Clínica veterinária parceira</option>
+                <option>Devolvido ao tutor identificado</option>
+                <option>Liberado após estabilização</option>
+              </select>
+            </label>
+            <label>
+              Responsável pelo atendimento
+              <input
+                value={faForm.attendant}
+                onChange={(e) => setFaForm({ ...faForm, attendant: e.target.value })}
+                placeholder="Nome do voluntário / socorrista"
+              />
+            </label>
+          </div>
+
+          <div className="elo-preview">
+            <small>PRÉ-VISUALIZAÇÃO DO RELATÓRIO</small>
+            <pre>{firstAidReportText}</pre>
+          </div>
+
+          <div className="actions">
+            <button type="submit" className="primary" disabled={savingFa}>
+              {savingFa ? "Salvando relatório..." : "Salvar relatório no sistema"}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => copyText(firstAidReportText, "report")}
+            >
+              {copiedId === "report" ? <><Check size={15} /> Relatório copiado!</> : <><Copy size={15} /> Copiar relatório</>}
+            </button>
+          </div>
+          {faNotice && <p className="notice" style={{ marginTop: 12 }}>{faNotice}</p>}
+        </form>
+      )}
+
+      {tab === "avisos" && (
+        <form className="form-card" onSubmit={handleSaveAlert}>
+          <h3>Publicar Aviso no Mural Comunitário</h3>
+          <p className="muted" style={{ marginTop: 4 }}>
+            O aviso fica destacado no topo da aba Elo Animal com botão rápido para compartilhar nos grupos do bairro.
+          </p>
+          <div className="form-grid">
+            <label>
+              Tipo de aviso
+              <select
+                value={alertForm.type}
+                onChange={(e) => setAlertForm({ ...alertForm, type: e.target.value })}
+              >
+                <option>ANIMAL PERDIDO</option>
+                <option>ANIMAL ENCONTRADO</option>
+                <option>ADOÇÃO RESPONSÁVEL</option>
+                <option>LAR TEMPORÁRIO URGENTE</option>
+              </select>
+            </label>
+            <label>
+              Título curto do aviso *
+              <input
+                required
+                value={alertForm.title}
+                onChange={(e) => setAlertForm({ ...alertForm, title: e.target.value })}
+                placeholder="Ex.: Cachorro preto de coleira azul fugiu"
+              />
+            </label>
+            <label>
+              Onde foi visto / Bairro *
+              <input
+                required
+                value={alertForm.location}
+                onChange={(e) => setAlertForm({ ...alertForm, location: e.target.value })}
+                placeholder="Ex.: Próximo ao mercado / Rua X"
+              />
+            </label>
+            <label>
+              Telefone / WhatsApp de contato *
+              <input
+                required
+                value={alertForm.contact}
+                onChange={(e) => setAlertForm({ ...alertForm, contact: e.target.value })}
+                placeholder="(41) 99999-9999"
+              />
+            </label>
+            <label className="span2">
+              Características do animal e detalhes *
+              <textarea
+                required
+                rows="3"
+                value={alertForm.description}
+                onChange={(e) => setAlertForm({ ...alertForm, description: e.target.value })}
+                placeholder="Porte, cor, nome que atende, se usa coleira ou precisa de medicação..."
+              />
+            </label>
+          </div>
+
+          <div className="actions">
+            <button type="submit" className="primary" disabled={savingAlert}>
+              {savingAlert ? "Publicando..." : "Publicar aviso em destaque"}
+            </button>
+          </div>
+          {alertNotice && <p className="notice" style={{ marginTop: 12 }}>{alertNotice}</p>}
+        </form>
+      )}
+
+      <div className="section-heading">
+        <div>
+          <h3>Histórico de Registros — Elo Animal</h3>
+          <p className="muted">Acionamentos, relatórios de primeiros socorros e alertas registrados</p>
+        </div>
+      </div>
+      <DemandTable items={items} updateStatus={updateStatus} />
+    </section>
+  );
+  }
+        
