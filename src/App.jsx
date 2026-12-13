@@ -616,7 +616,8 @@ export function App() {
         setForm({title:"",category:"Defesa Civil",location:"Beira Rio - Araucária",description:"",status:"Recebida",priority:"Urgente"});
         setSection("Demandas");
         setShowForm(true);
-      />  : section==="Elo Animal" ? (
+      />   
+    : section==="Elo Animal" ? (
         <EloAnimal
           items={items.filter(x => x.category === "Proteção animal")}
           onCreateDemand={createQuickDemand}
