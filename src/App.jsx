@@ -68,7 +68,6 @@ function DefesaCivilView({ onNovaOcorrencia }) {
         gap: "18px",
         marginBottom: "16px",
       }}
-    >
       <img
         src="/IMG_8333115c-94bc-47a9-85d4-44825a64ceec.png"
         alt="Alertas da Defesa Civil Paraná — Prevenção, Informação e Segurança"
@@ -88,8 +87,6 @@ function DefesaCivilView({ onNovaOcorrencia }) {
         </p>
       </div>
     </div>
-
-    <div className="section-heading">
       
     <div className="section-heading">
       <div>
