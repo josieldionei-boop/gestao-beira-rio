@@ -1297,7 +1297,7 @@ export function App() {
       }}
     >
       <div>
-        <strong>Presidente Executivo da Associação</strong>
+        <strong> Dionei Lima Presidente Executivo da Associação</strong>
         <p className="muted" style={{ margin: "4px 0 0 0" }}>
           (41) 98873-2476 • WhatsApp direto
         </p>
