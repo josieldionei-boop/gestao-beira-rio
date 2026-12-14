@@ -630,7 +630,32 @@ export function App() {
       <header className="topbar"><button className="menu-button" onClick={()=>setMobileNav(true)}><Menu/></button><div><p className="eyebrow">PAINEL DE GESTÃO</p><h2>{section}</h2></div><div className="user-pill">{session.user.email}</div></header>
       {error&&<div className="error">{error}</div>}
       {section==="Painel" ? <>
-        <section className="welcome"><div><p className="eyebrow gold">GESTÃO • TRANSPARÊNCIA • CIDADANIA</p><h1>Bem-vindo à sua<br/>central comunitária.</h1><p>Acompanhe solicitações, encaminhamentos e resultados do Beira Rio.</p></div><img src="/brasao.svg"/></section>
+        <section className="welcome"><div> <div
+  className="form-card"
+  style={{
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "16px",
+    marginBottom: "16px",
+  }}
+>
+  <img
+    src="/file_000000004c70820eb0802b6c59450c5e.png"
+    alt="Associação de Moradores Beira Rio - Araucária - PR"
+    style={{
+      maxWidth: "220px",
+      height: "105px",
+      objectFit: "contain",
+      flexShrink: 0,
+    }}/>
+  <div style={{ flex: "1 1 220px" }}>
+    <p className="eyebrow">ASSOCIAÇÃO DE MORADORES BEIRA RIO</p>
+    <h3 style={{ marginTop: "4px" }}>Gestão Comunitária — Araucária - PR</h3>
+    <p className="muted">Unidos por uma comunidade ainda melhor!</p>
+  </div>
+</div>
+ <p className="eyebrow gold">GESTÃO • TRANSPARÊNCIA • CIDADANIA</p><h1>Bem-vindo à sua<br/>central comunitária.</h1><p>Acompanhe solicitações, encaminhamentos e resultados do Beira Rio.</p></div><img src="/brasao.svg"/></section>
         <section className="stats"><Stat icon={<ClipboardList/>} label="Total de demandas" value={items.length}/><Stat icon={<Clock3/>} label="Em acompanhamento" value={items.length-count("Resolvida")}/><Stat icon={<CheckCircle2/>} label="Resolvidas" value={count("Resolvida")}/></section>
         <div className="section-heading"><div><h3>Demandas recentes</h3><p className="muted">Registros da sua gestão</p></div><button className="primary" onClick={()=>{setSection("Demandas");setShowForm(true)}}><Plus size={17}/> Nova demanda</button></div>
         <DemandTable items={items.slice(0,5)} updateStatus={updateStatus}/> 
