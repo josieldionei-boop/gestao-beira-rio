@@ -677,7 +677,9 @@ export function App() {
         />
       ) : section === "Associação" ? (
   <AssociacaoView session={session} />
-) : section === "Documentos" ? (
+     ) : section === "Ofícios" ? (
+        <OficiosView />
+      ): section === "Documentos" ? (
   <section className="association-module">
     <div className="section-heading">
       <div>
