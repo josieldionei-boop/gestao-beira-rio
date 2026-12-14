@@ -1267,6 +1267,136 @@ export function App() {
     <p className="muted">Unidos por uma comunidade ainda melhor!</p>
   </div>
 </div>
+          <section className="form-card" style={{ marginBottom: "16px" }}>
+  <div className="section-heading">
+    <div>
+      <p className="eyebrow" style={{ margin: 0 }}>
+        CONTATOS RÁPIDOS
+      </p>
+      <h3 style={{ marginTop: "4px", marginBottom: 0 }}>
+        Atendimento da Diretoria e Conselho
+      </h3>
+    </div>
+  </div>
+
+  <div
+    style={{
+      display: "flex",
+      flexDirection: "column",
+      gap: "12px",
+      marginTop: "12px",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "12px",
+      }}
+    >
+      <div>
+        <strong>Presidente Executivo da Associação</strong>
+        <p className="muted" style={{ margin: "4px 0 0 0" }}>
+          (41) 98873-2476 • WhatsApp direto
+        </p>
+      </div>
+
+      <a
+        href="https://wa.me/5541988732476?text=Ol%C3%A1%2C%20Presidente%20Executivo!%20Falo%20pela%20Gest%C3%A3o%20Comunit%C3%A1ria%20Beira%20Rio."
+        target="_blank"
+        rel="noopener noreferrer"
+        className="primary"
+        style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
+      >
+        Abrir WhatsApp
+      </a>
+    </div>
+
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "12px",
+      }}
+    >
+      <div>
+        <strong>Vice-Presidente Fernanda</strong>
+        <p className="muted" style={{ margin: "4px 0 0 0" }}>
+          (47) 8813-1975 • WhatsApp direto
+        </p>
+      </div>
+
+      <a
+        href="https://wa.me/554788131975?text=Ol%C3%A1%2C%20Fernanda!%20Falo%20pela%20Gest%C3%A3o%20Comunit%C3%A1ria%20Beira%20Rio."
+        target="_blank"
+        rel="noopener noreferrer"
+        className="primary"
+        style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
+      >
+        Abrir WhatsApp
+      </a>
+    </div>
+
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "12px",
+      }}
+    >
+      <div>
+        <strong>Primeira Secretária Tatiane</strong>
+        <p className="muted" style={{ margin: "4px 0 0 0" }}>
+          (41) 9965-9712 • WhatsApp direto
+        </p>
+      </div>
+
+      <a
+        href="https://wa.me/554199659712?text=Ol%C3%A1%2C%20Tatiane!%20Falo%20pela%20Gest%C3%A3o%20Comunit%C3%A1ria%20Beira%20Rio."
+        target="_blank"
+        rel="noopener noreferrer"
+        className="primary"
+        style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
+      >
+        Abrir WhatsApp
+      </a>
+    </div>
+
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "12px",
+      }}
+    >
+      <div>
+        <strong>Presidente do Conselho Fiscal Rosângela</strong>
+        <p className="muted" style={{ margin: "4px 0 0 0" }}>
+          (41) 9548-9757 • WhatsApp direto
+        </p>
+      </div>
+
+      <a
+        href="https://wa.me/554195489757?text=Ol%C3%A1%2C%20Ros%C3%A2ngela!%20Falo%20pela%20Gest%C3%A3o%20Comunit%C3%A1ria%20Beira%20Rio."
+        target="_blank"
+        rel="noopener noreferrer"
+        className="primary"
+        style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
+      >
+        Abrir WhatsApp
+      </a>
+    </div>
+  </div>
+</section>
+
  <p className="eyebrow gold">GESTÃO • TRANSPARÊNCIA • CIDADANIA</p><h1>Bem-vindo à sua<br/>central comunitária.</h1><p>Acompanhe solicitações, encaminhamentos e resultados do Beira Rio.</p></div><img src="/brasao.svg"/></section>
         <section className="stats"><Stat icon={<ClipboardList/>} label="Total de demandas" value={items.length}/><Stat icon={<Clock3/>} label="Em acompanhamento" value={items.length-count("Resolvida")}/><Stat icon={<CheckCircle2/>} label="Resolvidas" value={count("Resolvida")}/></section>
         <div className="section-heading"><div><h3>Demandas recentes</h3><p className="muted">Registros da sua gestão</p></div><button className="primary" onClick={()=>{setSection("Demandas");setShowForm(true)}}><Plus size={17}/> Nova demanda</button></div>
