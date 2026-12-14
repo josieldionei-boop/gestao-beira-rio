@@ -822,7 +822,377 @@ function OficiosView() {
     </section>
   );
                                                                  }
+function AgendaCalendario() {
+  const [ano, setAno] = useState(2026);
+  const [mes, setMes] = useState(0); // 0 = Janeiro, 11 = Dezembro
+  const [diaSelecionado, setDiaSelecionado] = useState("2026-01-15");
+  const [eventos, setEventos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [erro, setErro] = useState("");
+  const [msg, setMsg] = useState("");
 
+  const [form, setForm] = useState({
+    tipo: "Assembleia Geral",
+    titulo: "",
+    horario: "",
+    local: "",
+    descricao: "",
+    aviso_10_dias: true,
+    urgente: false,
+  });
+
+  function formatarDataISO(a, m, d) {
+    const mm = String(m + 1).padStart(2, "0");
+    const dd = String(d).padStart(2, "0");
+    return `${a}-${mm}-${dd}`;
+  }
+
+  async function carregarEventos() {
+    setLoading(true);
+    setErro("");
+    try {
+      const { data, error } = await supabase
+        .from("agenda_eventos")
+        .select("*")
+        .gte("data_evento", "2026-01-01")
+        .lte("data_evento", "2027-12-31")
+        .order("data_evento", { ascending: true });
+
+      if (error) {
+        setErro(error.message);
+      } else {
+        setEventos(data || []);
+      }
+    } catch {
+      setErro("Não foi possível carregar os eventos da agenda.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    carregarEventos();
+  }, []);
+
+  const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
+  const totalDiasMes = new Date(ano, mes + 1, 0).getDate();
+  const nomeMes = new Date(ano, mes, 1).toLocaleDateString("pt-BR", {
+    month: "long",
+  });
+
+  const eventosDoDia = eventos.filter((ev) => ev.data_evento === diaSelecionado);
+
+  function selecionarDia(diaNumero) {
+    const iso = formatarDataISO(ano, mes, diaNumero);
+    setDiaSelecionado(iso);
+    setMsg("");
+    setErro("");
+  }
+
+  function mesAnterior() {
+    if (mes > 0) {
+      setMes(mes - 1);
+    } else if (ano > 2026) {
+      setAno(2026);
+      setMes(11);
+    }
+  }
+
+  function proximoMes() {
+    if (mes < 11) {
+      setMes(mes + 1);
+    } else if (ano < 2027) {
+      setAno(2027);
+      setMes(0);
+    }
+  }
+
+  async function salvarEvento(e) {
+    e.preventDefault();
+    if (!form.titulo.trim()) {
+      setErro("Informe o título do evento.");
+      return;
+    }
+
+    setSaving(true);
+    setErro("");
+    setMsg("");
+
+    try {
+      const payload = {
+        data_evento: diaSelecionado,
+        tipo: form.tipo,
+        titulo: form.titulo.trim(),
+        horario: form.horario.trim() || null,
+        local: form.local.trim() || null,
+        descricao: form.descricao.trim() || null,
+        aviso_10_dias: form.aviso_10_dias,
+        urgente: form.urgente,
+      };
+
+      const { error } = await supabase.from("agenda_eventos").insert([payload]);
+      if (error) {
+        setErro(error.message);
+      } else {
+        setMsg("Evento salvo na agenda.");
+        setForm((prev) => ({
+          ...prev,
+          titulo: "",
+          horario: "",
+          local: "",
+          descricao: "",
+        }));
+        await carregarEventos();
+      }
+    } catch {
+      setErro("Erro ao salvar o evento.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function excluirEvento(id) {
+    setErro("");
+    setMsg("");
+    const { error } = await supabase.from("agenda_eventos").delete().eq("id", id);
+    if (error) {
+      setErro(error.message);
+    } else {
+      setMsg("Evento removido.");
+      await carregarEventos();
+    }
+  }
+
+  const celulas = [];
+  for (let i = 0; i < primeiroDiaSemana; i++) {
+    celulas.push(<div key={`vazio-${i}`} />);
+  }
+  for (let d = 1; d <= totalDiasMes; d++) {
+    const iso = formatarDataISO(ano, mes, d);
+    const qtd = eventos.filter((ev) => ev.data_evento === iso).length;
+    const selecionado = diaSelecionado === iso;
+
+    celulas.push(
+      <button
+        key={iso}
+        type="button"
+        className={selecionado ? "primary" : "secondary"}
+        style={{ padding: "8px 4px", position: "relative" }}
+        onClick={() => selecionarDia(d)}
+      >
+        <div>{d}</div>
+        {qtd > 0 && (
+          <small style={{ fontSize: "0.7rem", display: "block" }}>
+            {qtd} {qtd === 1 ? "evento" : "eventos"}
+          </small>
+        )}
+      </button>
+    );
+  }
+
+  return (
+    <section className="association-module">
+      <div className="section-heading">
+        <div>
+          <h2>Agenda da Associação (2026–2027)</h2>
+          <p className="muted">
+            Clique em um dia para consultar ou cadastrar assembleias, festas e avisos.
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+          <button
+            type="button"
+            className="secondary"
+            onClick={mesAnterior}
+            disabled={ano === 2026 && mes === 0}
+          >
+            Anterior
+          </button>
+          <strong style={{ textTransform: "capitalize" }}>
+            {nomeMes} / {ano}
+          </strong>
+          <button
+            type="button"
+            className="secondary"
+            onClick={proximoMes}
+            disabled={ano === 2027 && mes === 11}
+          >
+            Próximo
+          </button>
+        </div>
+      </div>
+
+      <div
+        className="form-card"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(7, 1fr)",
+          gap: "6px",
+          marginBottom: "16px",
+        }}
+      >
+        {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((diaSemana) => (
+          <div
+            key={diaSemana}
+            className="muted"
+            style={{ textAlign: "center", fontWeight: "600", fontSize: "0.85rem" }}
+          >
+            {diaSemana}
+          </div>
+        ))}
+        {celulas}
+      </div>
+
+      <div className="form-card" style={{ marginBottom: "16px" }}>
+        <h3>Novo evento em {diaSelecionado}</h3>
+        <form onSubmit={salvarEvento} className="form-grid">
+          <label>
+            Tipo de evento
+            <select
+              value={form.tipo}
+              onChange={(e) => setForm({ ...form, tipo: e.target.value })}
+            >
+              <option value="Assembleia Geral">Assembleia Geral</option>
+              <option value="Assembleia Extraordinária">Assembleia Extraordinária</option>
+              <option value="Festa para Angariar Fundos">Festa para Angariar Fundos</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </label>
+
+          <label>
+            Título
+            <input
+              type="text"
+              value={form.titulo}
+              onChange={(e) => setForm({ ...form, titulo: e.target.value })}
+              placeholder="Ex.: Prestação de contas ou rifa comunitária"
+            />
+          </label>
+
+          <label>
+            Horário
+            <input
+              type="text"
+              value={form.horario}
+              onChange={(e) => setForm({ ...form, horario: e.target.value })}
+              placeholder="Ex.: 19h30"
+            />
+          </label>
+
+          <label>
+            Local
+            <input
+              type="text"
+              value={form.local}
+              onChange={(e) => setForm({ ...form, local: e.target.value })}
+              placeholder="Ex.: Salão comunitário Beira Rio"
+            />
+          </label>
+
+          <label className="span2">
+            Descrição / Pauta
+            <textarea
+              rows="3"
+              value={form.descricao}
+              onChange={(e) => setForm({ ...form, descricao: e.target.value })}
+              placeholder="Detalhes do evento ou pauta da reunião..."
+            />
+          </label>
+
+          <label style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+            <input
+              type="checkbox"
+              checked={form.aviso_10_dias}
+              onChange={(e) => setForm({ ...form, aviso_10_dias: e.target.checked })}
+            />
+            Aviso de 10 dias de antecedência
+          </label>
+
+          <label style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+            <input
+              type="checkbox"
+              checked={form.urgente}
+              onChange={(e) => setForm({ ...form, urgente: e.target.checked })}
+            />
+            Marcar como urgente
+          </label>
+
+          <div className="span2" style={{ display: "flex", gap: "8px" }}>
+            <button type="submit" className="primary" disabled={saving}>
+              {saving ? "Salvando..." : "Salvar na agenda"}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={carregarEventos}
+              disabled={loading}
+            >
+              {loading ? "Atualizando..." : "Atualizar agenda"}
+            </button>
+          </div>
+        </form>
+
+        {msg && (
+          <p className="notice" style={{ marginTop: "12px" }}>
+            {msg}
+          </p>
+        )}
+        {erro && (
+          <p className="error" style={{ marginTop: "12px" }}>
+            {erro}
+          </p>
+        )}
+      </div>
+
+      <div className="form-card">
+        <h3>Eventos no dia {diaSelecionado}</h3>
+        {loading ? (
+          <p className="muted">Carregando eventos...</p>
+        ) : eventosDoDia.length === 0 ? (
+          <p className="muted">Nenhum evento cadastrado para esta data.</p>
+        ) : (
+          <div style={{ display: "grid", gap: "10px", marginTop: "8px" }}>
+            {eventosDoDia.map((ev) => (
+              <article key={ev.id} className="form-card">
+                <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>
+                  <strong>{ev.tipo}</strong>
+                  <span>
+                    {ev.urgente ? "URGENTE" : ""}
+                    {ev.urgente && ev.aviso_10_dias ? " • " : ""}
+                    {ev.aviso_10_dias ? "Aviso 10 dias" : ""}
+                  </span>
+                </div>
+                <h4 style={{ margin: "6px 0" }}>{ev.titulo}</h4>
+                {(ev.horario || ev.local) && (
+                  <p className="muted" style={{ margin: "4px 0" }}>
+                    {ev.horario ? `Horário: ${ev.horario}` : ""}
+                    {ev.horario && ev.local ? " • " : ""}
+                    {ev.local ? `Local: ${ev.local}` : ""}
+                  </p>
+                )}
+                {ev.descricao && (
+                  <p style={{ whiteSpace: "pre-line", margin: "6px 0" }}>
+                    {ev.descricao}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  className="secondary"
+                  style={{ marginTop: "8px" }}
+                  onClick={() => excluirEvento(ev.id)}
+                >
+                  Excluir evento
+                </button>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+        }
+      
 export function App() {
   const [session,setSession] = useState(null); const [section,setSection] = useState("Painel");
   const [items,setItems] = useState([]); const [loading,setLoading] = useState(false);
@@ -982,7 +1352,9 @@ export function App() {
         ))}
       </div>
     </div></section>)
-
+  : section === "Agenda" ? (
+    <AgendaCalendario />
+    
   : <section className="coming">
     
  <div className="coming-icon">{React.createElement(sections.find(s=>s[0]===section)?.[1]||Folder,{size:30})}</div><p className="eyebrow">MÓDULO PLANEJADO</p><h2>{section}</h2><p>Este módulo faz parte da estrutura da Gestão Comunitária Beira Rio e será desenvolvido na próxima etapa. Os dados deste módulo ainda não são cadastrados nesta versão.</p></section>} 
