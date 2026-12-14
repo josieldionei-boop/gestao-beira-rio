@@ -37,6 +37,318 @@ function Auth({ onSession }) {
     {msg && <p className="notice">{msg}</p>}
   </section></main>;
 }
+function CrasTupyView() {
+  const STORAGE_KEY = "beira_rio_cras_tupy_eventos_v1";
+
+  const [eventos, setEventos] = useState(() => {
+    try {
+      const salvo = localStorage.getItem(STORAGE_KEY);
+      if (salvo) {
+        const parsed = JSON.parse(salvo);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (_) {}
+    return [
+      {
+        id: "mutirao-previsto-2027",
+        titulo: "Mutirões e Ações na Comunidade",
+        data: "Programação prevista para o próximo ano",
+        horario: "A definir",
+        local: "Associação / Comunidade Beira Rio",
+        descricao:
+          "Atendimentos, orientações e mutirões do CRAS Tupy anunciados aqui para a comunidade.",
+      },
+    ];
+  });
+
+  const [titulo, setTitulo] = useState("");
+  const [dataEvento, setDataEvento] = useState("");
+  const [horario, setHorario] = useState("");
+  const [localEvento, setLocalEvento] = useState("Comunidade Beira Rio");
+  const [descricao, setDescricao] = useState("");
+  const [aviso, setAviso] = useState("");
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(eventos));
+    } catch (_) {}
+  }, [eventos]);
+
+  function handleAdicionarEvento(e) {
+    e.preventDefault();
+    if (!titulo.trim()) {
+      setAviso("Informe o nome do evento ou mutirão.");
+      return;
+    }
+
+    const novoEvento = {
+      id: `${Date.now()}`,
+      titulo: titulo.trim(),
+      data: dataEvento.trim() || "A confirmar",
+      horario: horario.trim() || "A confirmar",
+      local: localEvento.trim() || "Comunidade Beira Rio",
+      descricao: descricao.trim(),
+    };
+
+    setEventos((prev) => [novoEvento, ...prev]);
+    setTitulo("");
+    setDataEvento("");
+    setHorario("");
+    setDescricao("");
+    setAviso("Evento adicionado na página do CRAS Tupy!");
+  }
+
+  function handleRemoverEvento(id) {
+    setEventos((prev) => prev.filter((item) => item.id !== id));
+  }
+
+  return (
+    <div className="form-card">
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "12px",
+        }}
+      >
+        <div>
+          <span className="muted" style={{ fontSize: "12px", fontWeight: 600 }}>
+            PARCERIA COMUNITÁRIA • ASSISTÊNCIA SOCIAL
+          </span>
+          <h3 style={{ marginTop: "4px", marginBottom: "4px" }}>
+            CRAS Tupy — Assistência Social perto de você
+          </h3>
+          <p className="muted" style={{ margin: 0 }}>
+            Rua Jardineira, 357 • Campina da Barra – Araucária/PR
+          </p>
+          <p className="muted" style={{ margin: "4px 0 0 0" }}>
+            Seg a qui: 8h às 12h e 13h às 17h • Sex: 13h às 17h
+          </p>
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          <a
+            href="https://wa.me/5541992894425?text=Ol%C3%A1%2C%20CRAS%20Tupy!%20Venho%20pelo%20aplicativo%20da%20Associa%C3%A7%C3%A3o%20de%20Moradores%20Beira%20Rio%20e%20gostaria%20de%20atendimento."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="primary"
+            style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
+          >
+            WhatsApp CRAS (41) 99289-4425
+          </a>
+          <a
+            href="tel:+554136141779"
+            className="secondary"
+            style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
+          >
+            Ligar (41) 3614-1779
+          </a>
+        </div>
+      </div>
+
+      {/* Criador de Eventos e Mutirões do CRAS Tupy */}
+      <div
+        style={{
+          marginTop: "20px",
+          padding: "14px",
+          borderRadius: "8px",
+          background: "#f8fafc",
+        }}
+      >
+        <strong>Eventos e Mutirões na Comunidade</strong>
+        <p className="muted" style={{ margin: "4px 0 12px 0", fontSize: "13px" }}>
+          Cadastre aqui as datas de mutirões, encontros e ações do CRAS Tupy na comunidade.
+        </p>
+
+        <form onSubmit={handleAdicionarEvento}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+              gap: "10px",
+            }}
+          >
+            <div>
+              <label>Nome do evento ou mutirão</label>
+              <input
+                type="text"
+                placeholder="Ex.: Mutirão Cadastro Único"
+                value={titulo}
+                onChange={(e) => setTitulo(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <label>Data</label>
+              <input
+                type="text"
+                placeholder="Ex.: 15/02/2027 ou A definir"
+                value={dataEvento}
+                onChange={(e) => setDataEvento(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <label>Horário</label>
+              <input
+                type="text"
+                placeholder="Ex.: 9h às 12h"
+                value={horario}
+                onChange={(e) => setHorario(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <label>Local</label>
+              <input
+                type="text"
+                placeholder="Ex.: Comunidade Beira Rio"
+                value={localEvento}
+                onChange={(e) => setLocalEvento(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div style={{ marginTop: "10px" }}>
+            <label>Detalhes / Informações para os moradores</label>
+            <input
+              type="text"
+              placeholder="Ex.: Levar RG, CPF e comprovante de residência"
+              value={descricao}
+              onChange={(e) => setDescricao(e.target.value)}
+            />
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "10px",
+              marginTop: "12px",
+            }}
+          >
+            <button type="submit" className="primary">
+              Publicar evento do CRAS
+            </button>
+            {aviso && (
+              <span className="muted" style={{ fontSize: "13px" }}>
+                {aviso}
+              </span>
+            )}
+          </div>
+        </form>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: "10px",
+            marginTop: "14px",
+          }}
+        >
+          {eventos.map((ev) => (
+            <div
+              key={ev.id}
+              style={{
+                padding: "12px",
+                borderRadius: "8px",
+                background: "#ffffff",
+                border: "1px solid #e2e8f0",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "flex-start",
+                  gap: "8px",
+                }}
+              >
+                <strong>{ev.titulo}</strong>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => handleRemoverEvento(ev.id)}
+                  style={{ padding: "4px 8px", fontSize: "12px" }}
+                >
+                  Excluir
+                </button>
+              </div>
+              <p className="muted" style={{ margin: "4px 0", fontSize: "13px" }}>
+                Data: {ev.data} • Horário: {ev.horario}
+              </p>
+              <p className="muted" style={{ margin: "0 0 4px 0", fontSize: "13px" }}>
+                Local: {ev.local}
+              </p>
+              {ev.descricao && (
+                <p className="muted" style={{ margin: 0, fontSize: "13px" }}>
+                  {ev.descricao}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Grupos, Oficinas e Programas */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+          gap: "12px",
+          marginTop: "16px",
+        }}
+      >
+        <div style={{ padding: "12px", borderRadius: "8px", background: "#f8fafc" }}>
+          <strong>Grupos, Oficinas e Cadastro Único</strong>
+          <ul className="muted" style={{ margin: "8px 0 0 18px", padding: 0, lineHeight: 1.5 }}>
+            <li><strong>Cadastro Único:</strong> agendamento realizado no CRAS</li>
+            <li><strong>Acolhida Coletiva – PAIF:</strong> 1ª quinta (9h) e 3ª quinta (14h)</li>
+            <li><strong>Oficina BPC:</strong> 2ª segunda-feira do mês, às 9h (idosos e PcD)</li>
+            <li><strong>Convivência:</strong> Intergeracional e para Adolescentes</li>
+          </ul>
+        </div>
+
+        <div style={{ padding: "12px", borderRadius: "8px", background: "#f8fafc" }}>
+          <strong>Programas e Benefícios</strong>
+          <ul className="muted" style={{ margin: "8px 0 0 18px", padding: 0, lineHeight: 1.5 }}>
+            <li><strong>Federal:</strong> Bolsa Família (até R$ 218/pessoa), BPC (até R$ 405,25/pessoa), Tarifa Social de Energia e Gás do Povo (até R$ 810,50/pessoa), Passe Livre Interestadual, ID Jovem / Carteira do Idoso e Dignidade Menstrual</li>
+            <li><strong>Estadual:</strong> Tarifa Social Sanepar, Leite das Crianças, Passe Livre + Metrocard e Carteira da Pessoa Idosa Paranaense</li>
+            <li><strong>Municipal:</strong> Auxílio Natalidade, Auxílio Funeral + PRC e OAB Cidadania</li>
+          </ul>
+        </div>
+      </div>
+
+      {/* Material Visual do CRAS Tupy */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+          gap: "12px",
+          marginTop: "16px",
+        }}
+      >
+        <img
+          src="/Screenshot_20261214-115037-2.jpg"
+          alt="Informações gerais e contatos do CRAS Tupy"
+          style={{ width: "100%", borderRadius: "8px", objectFit: "cover" }}
+        />
+        <img
+          src="/Screenshot_20261214-115043-2.jpg"
+          alt="Grupos, oficinas, Cadastro Único e benefícios do CRAS Tupy"
+          style={{ width: "100%", borderRadius: "8px", objectFit: "cover" }}
+        />
+      </div>
+
+      <p className="muted" style={{ marginTop: "14px", marginBottom: 0, fontSize: "13px" }}>
+        Todo atendimento no CRAS é gratuito e você não precisa de intermediários.
+      </p>
+    </div>
+  );
+}
 
 function DefesaCivilView({ onNovaOcorrencia }) {
   const [alertas, setAlertas] = useState([]);
