@@ -3,8 +3,8 @@ import { supabase, configured } from "./lib/supabase";
 import { LayoutDashboard, ClipboardList, FileText, ShieldCheck, PawPrint, Users, CalendarDays, Folder, LogOut, Plus, Search, RefreshCw, CheckCircle2, Clock3, Menu, X, ExternalLink, AlertTriangle, Stethoscope, Copy, Check, PhoneCall, MessageSquare } from "lucide-react";
 
 const sections = [
-  ["Painel", LayoutDashboard], ["Demandas", ClipboardList], ["Ofícios", FileText],
-  ["Defesa Civil", ShieldCheck], ["Elo Animal", PawPrint], ["Associação", Users],
+  ["Painel", LayoutDashboard], ["Demandas", ClipboardList], ["Ofícios", FileText],["CRAS Tupy", Users],
+["Defesa Civil", ShieldCheck], ["Elo Animal", PawPrint], ["Associação", Users],
   ["Agenda", CalendarDays], ["Documentos", Folder]
 ];
 const categories = ["Infraestrutura","Meio ambiente","Assistência social","Saúde","Proteção animal","Defesa Civil","Educação","Outros"];
