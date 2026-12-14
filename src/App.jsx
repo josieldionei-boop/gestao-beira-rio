@@ -332,12 +332,12 @@ function CrasTupyView() {
         }}
       >
         <img
-          src="/Screenshot_20261214-115037-2.jpg"
+          src="/Screenshot_20261214-115037~2.jpg"
           alt="Informações gerais e contatos do CRAS Tupy"
           style={{ width: "100%", borderRadius: "8px", objectFit: "cover" }}
         />
         <img
-          src="/Screenshot_20261214-115043-2.jpg"
+          src="/Screenshot_20261214-115043~2.jpg"
           alt="Grupos, oficinas, Cadastro Único e benefícios do CRAS Tupy"
           style={{ width: "100%", borderRadius: "8px", objectFit: "cover" }}
         />
