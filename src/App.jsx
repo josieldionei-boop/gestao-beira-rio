@@ -1540,7 +1540,9 @@ export function App() {
     return true;
     }
   
-  return <div className="app-shell">
+  
+        alignItems: "center",
+        justreturn <div className="app-shell">
     <aside className={`sidebar ${mobileNav?"open":""}`}>
       <div className="brand"><img src="/brasao.svg"/><div><b>GESTÃO COMUNITÁRIA</b><strong>BEIRA RIO</strong><small>ARAUCÁRIA • PR</small></div><button className="close-nav" onClick={()=>setMobileNav(false)}><X/></button></div>
       <nav>{sections.map(([name,Icon])=><button key={name} className={section===name?"nav-active":""} onClick={()=>{setSection(name);setMobileNav(false)}}><Icon size={18}/>{name}</button>)}</nav>
@@ -1629,9 +1631,7 @@ export function App() {
     <div
       style={{
         display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        justifyContent: "space-between",
+        flexWrap: "wrap",ifyContent: "space-between",
         gap: "12px",
       }}
     >
