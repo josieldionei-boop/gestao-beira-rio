@@ -882,12 +882,15 @@ export function App() {
   <img
     src="/1797212665372.png"
     alt="Associação de Moradores Beira Rio - Araucária - PR"
-    style={{
-      maxWidth: "220px",
-      height: "105px",
-      objectFit: "contain",
-      flexShrink: 0,
-    }}/>
+          style={{
+        width: "120px",
+        height: "auto",
+        display: "block",
+        flexShrink: 0,
+      }}
+    />
+          
+          
   <div style={{ flex: "1 1 220px" }}>
     <p className="eyebrow">ASSOCIAÇÃO DE MORADORES BEIRA RIO</p>
     <h3 style={{ marginTop: "4px" }}>Gestão Comunitária — Araucária - PR</h3>
