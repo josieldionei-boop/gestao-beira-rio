@@ -583,6 +583,245 @@ function AssociacaoView({ session }) {
     </section>
   );
 }
+function OficiosView() {
+  const anoAtual = new Date().getFullYear();
+  const [oficios, setOficios] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [busca, setBusca] = useState("");
+  const [numero, setNumero] = useState(`01/${anoAtual}`);
+  const [titulo, setTitulo] = useState("");
+  const [destinatario, setDestinatario] = useState("");
+  const [dataEnvio, setDataEnvio] = useState(new Date().toISOString().slice(0, 10));
+  const [status, setStatus] = useState("Enviado por e-mail");
+
+  function proximoNumeroSugerido(lista, anoRef) {
+    const prefixo = `/${anoRef}`;
+    let maior = 0;
+    for (const item of lista || []) {
+      const txt = String(item.numero || "").trim();
+      if (txt.endsWith(prefixo)) {
+        const parteNum = parseInt(txt.split("/")[0], 10);
+        if (!Number.isNaN(parteNum) && parteNum > maior) maior = parteNum;
+      }
+    }
+    return `${String(maior + 1).padStart(2, "0")}/${anoRef}`;
+  }
+
+  async function carregarOficios() {
+    setLoading(true);
+    setMsg("");
+    const { data, error } = await supabase
+      .from("oficios")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      setMsg(`Erro ao carregar ofícios: ${error.message}`);
+      setOficios([]);
+    } else {
+      const lista = data || [];
+      setOficios(lista);
+      setNumero(proximoNumeroSugerido(lista, anoAtual));
+    }
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    carregarOficios();
+  }, []);
+
+  async function handleSalvarOficio(e) {
+    e.preventDefault();
+    if (!numero.trim() || !titulo.trim()) {
+      setMsg("Preencha o número do ofício e o título/assunto.");
+      return;
+    }
+    setSaving(true);
+    setMsg("");
+
+    const anoExtraido = parseInt(String(numero).split("/")[1], 10) || anoAtual;
+
+    const { error } = await supabase.from("oficios").insert([
+      {
+        numero: numero.trim(),
+        ano: anoExtraido,
+        titulo: titulo.trim(),
+        destinatario: destinatario.trim() || null,
+        data_envio: dataEnvio || new Date().toISOString().slice(0, 10),
+        status,
+      },
+    ]);
+
+    setSaving(false);
+
+    if (error) {
+      setMsg(`Erro ao registrar ofício: ${error.message}`);
+      return;
+    }
+
+    setTitulo("");
+    setDestinatario("");
+    setMsg(`Ofício ${numero.trim()} registrado com sucesso.`);
+    await carregarOficios();
+  }
+
+  async function handleExcluirOficio(id, numOficio) {
+    const { error } = await supabase.from("oficios").delete().eq("id", id);
+    if (error) {
+      setMsg(`Erro ao excluir: ${error.message}`);
+    } else {
+      setMsg(`Registro ${numOficio} removido.`);
+      await carregarOficios();
+    }
+  }
+
+  const filtrados = oficios.filter((item) => {
+    const q = busca.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      String(item.numero || "").toLowerCase().includes(q) ||
+      String(item.titulo || "").toLowerCase().includes(q) ||
+      String(item.destinatario || "").toLowerCase().includes(q)
+    );
+  });
+
+  const ultimoOficio = oficios[0] || null;
+
+  return (
+    <section className="association-module">
+      <div className="section-heading">
+        <div>
+          <h2>Ofícios</h2>
+          <p className="muted">Controle numérico de ofícios encaminhados por e-mail</p>
+        </div>
+      </div>
+
+      <div className="form-card" style={{ marginBottom: "16px" }}>
+        <p className="muted" style={{ marginBottom: "6px" }}>Último ofício registrado</p>
+        {ultimoOficio ? (
+          <div>
+            <strong>Ofício {ultimoOficio.numero}</strong> — {ultimoOficio.titulo}
+            {ultimoOficio.destinatario ? ` (${ultimoOficio.destinatario})` : ""}
+          </div>
+        ) : (
+          <div>Nenhum ofício registrado ainda. Próximo sugerido: <strong>{numero}</strong></div>
+        )}
+      </div>
+
+      <form className="form-card" onSubmit={handleSalvarOficio} style={{ marginBottom: "16px" }}>
+        <h3>Registrar número de ofício</h3>
+        <div style={{ display: "grid", gap: "10px" }}>
+          <label>
+            Número / Ano (ex.: 01/{anoAtual})
+            <input
+              type="text"
+              value={numero}
+              onChange={(e) => setNumero(e.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Título / Assunto
+            <input
+              type="text"
+              placeholder="Ex.: Solicitação de roçada e limpeza na praça"
+              value={titulo}
+              onChange={(e) => setTitulo(e.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Destinatário / Secretaria (opcional)
+            <input
+              type="text"
+              placeholder="Ex.: Secretaria de Obras / Meio Ambiente"
+              value={destinatario}
+              onChange={(e) => setDestinatario(e.target.value)}
+            />
+          </label>
+          <label>
+            Data de envio
+            <input
+              type="date"
+              value={dataEnvio}
+              onChange={(e) => setDataEnvio(e.target.value)}
+            />
+          </label>
+          <label>
+            Situação
+            <select value={status} onChange={(e) => setStatus(e.target.value)}>
+              <option value="Enviado por e-mail">Enviado por e-mail</option>
+              <option value="Emitido">Emitido</option>
+              <option value="Aguardando resposta">Aguardando resposta</option>
+            </select>
+          </label>
+        </div>
+        <div style={{ marginTop: "12px" }}>
+          <button type="submit" className="primary" disabled={saving}>
+            {saving ? "Salvando..." : "Salvar número do ofício"}
+          </button>
+        </div>
+        {msg && <p className="notice" style={{ marginTop: "10px" }}>{msg}</p>}
+      </form>
+
+      <div className="form-card">
+        <h3>Histórico de numeração</h3>
+        <div className="searchbar" style={{ marginBottom: "12px" }}>
+          <input
+            type="text"
+            placeholder="Buscar por número, título ou secretaria..."
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+          />
+        </div>
+
+        {loading ? (
+          <p className="muted">Carregando registros...</p>
+        ) : filtrados.length === 0 ? (
+          <p className="muted">Nenhum ofício encontrado.</p>
+        ) : (
+          <div style={{ display: "grid", gap: "10px" }}>
+            {filtrados.map((item) => (
+              <div
+                key={item.id}
+                style={{
+                  border: "1px solid #e2e8f0",
+                  borderRadius: "10px",
+                  padding: "12px",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "flex-start",
+                  gap: "12px",
+                }}
+              >
+                <div>
+                  <div>
+                    <strong>Ofício {item.numero}</strong>{" "}
+                    <span className="muted">• {item.data_envio || ""}</span>
+                  </div>
+                  <div style={{ marginTop: "4px" }}>{item.titulo}</div>
+                  <div className="muted" style={{ fontSize: "0.9em", marginTop: "2px" }}>
+                    {item.destinatario ? `Para: ${item.destinatario} • ` : ""}
+                    {item.status || "Enviado por e-mail"}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => handleExcluirOficio(item.id, item.numero)}
+                >
+                  Excluir
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+                                                                 }
 
 export function App() {
   const [session,setSession] = useState(null); const [section,setSection] = useState("Painel");
