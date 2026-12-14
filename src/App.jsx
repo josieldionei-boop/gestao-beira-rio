@@ -1541,8 +1541,8 @@ export function App() {
     }
   
   
-        alignItems: "center",
-        justreturn <div className="app-shell">
+        
+        return <div className="app-shell">
     <aside className={`sidebar ${mobileNav?"open":""}`}>
       <div className="brand"><img src="/brasao.svg"/><div><b>GESTÃO COMUNITÁRIA</b><strong>BEIRA RIO</strong><small>ARAUCÁRIA • PR</small></div><button className="close-nav" onClick={()=>setMobileNav(false)}><X/></button></div>
       <nav>{sections.map(([name,Icon])=><button key={name} className={section===name?"nav-active":""} onClick={()=>{setSection(name);setMobileNav(false)}}><Icon size={18}/>{name}</button>)}</nav>
@@ -1717,7 +1717,7 @@ export function App() {
         <div className="section-heading"><div><h3>Acompanhamento de demandas</h3><p className="muted">Cadastre e acompanhe cada solicitação.</p></div><button className="primary" onClick={()=>setShowForm(!showForm)}><Plus size={17}/> Nova demanda</button></div>
         {showForm&&<form className="form-card" onSubmit={addDemand}><h3>Nova demanda</h3><div className="form-grid"><label>Assunto<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="Ex.: Bueiro entupido"/></label><label>Categoria<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{categories.map(c=><option key={c}>{c}</option>)}</select></label><label>Local<input value={form.location} onChange={e=>setForm({...form,location:e.target.value})} placeholder="Rua / bairro"/></label><label>Prioridade<select value={form.priority} onChange={e=>setForm({...form,priority:e.target.value})}><option>Normal</option><option>Alta</option><option>Urgente</option></select></label><label className="span2">Descrição<textarea rows="3" value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label></div><div className="actions"><button className="primary">Salvar demanda</button><button type="button" className="secondary" onClick={()=>setShowForm(false)}>Cancelar</button></div></form>}
         <div className="searchbar"><Search size={18}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar por assunto, categoria ou local..."/><button onClick={load} title="Atualizar"><RefreshCw size={17}/></button></div>
-        <DemandTable items={filtered} updateStatus={updateStatus}/> </>>
+        <DemandTable items={filtered} updateStatus={updateStatus}/> </>
       section === "CRAS Tupy" ? <CrasTupyView /> :
        section==="Defesa Civil" ? <DefesaCivilView onNovaOcorrencia={()=>{
         setForm({title:"",category:"Defesa Civil",location:"Beira Rio - Araucária",description:"",status:"Recebida",priority:"Urgente"});
