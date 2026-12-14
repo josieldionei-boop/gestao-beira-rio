@@ -880,7 +880,7 @@ export function App() {
   }}
 >
   <img
-    src="/file_000000004c70820eb0802b6059450cae.png"
+    src="/brasao.svg"
     alt="Associação de Moradores Beira Rio - Araucária - PR"
     style={{
       maxWidth: "220px",
