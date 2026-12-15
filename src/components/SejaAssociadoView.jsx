@@ -77,7 +77,7 @@ const isDiretoria =
     setEnviando(false);
     
 
-    if (error) {
+    if (error) 
       console.error(error);
             setErro(`Não foi possível enviar sua solicitação: ${error.message}`);
       
