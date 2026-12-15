@@ -77,14 +77,14 @@ const isDiretoria =
     setEnviando(false);
     
 
-    if (error) 
-      console.error(error);
-            setErro(`Não foi possível enviar sua solicitação: ${error.message}`);
-      
-      else {
-      setSucesso(true);
-      if (session) carregarAssociados();
-    }
+if (error) {
+  console.error(error);
+  setErro(`Não foi possível enviar sua solicitação: ${error.message}`);
+} else {
+  setSucesso(true);
+  if (session) carregarAssociados();
+}
+    
   };
 
   const aprovarAssociado = async (id) => {
