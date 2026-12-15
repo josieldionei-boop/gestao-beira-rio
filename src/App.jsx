@@ -1998,7 +1998,10 @@ export function App() {
     </div></section>)
   : section === "Agenda" ? (
     <AgendaCalendario />
-    
+            : section === "Seja um Associado" ? (
+          <SejaAssociadoView session={session} onAbrirDocumentos={() => setSection("Documentos")} />
+        )
+        
   ) : <section className="coming">
     
  <div className="coming-icon">{React.createElement(sections.find(s=>s[0]===section)?.[1]||Folder,{size:30})}</div><p className="eyebrow">MÓDULO PLANEJADO</p><h2>{section}</h2><p>Este módulo faz parte da estrutura da Gestão Comunitária Beira Rio e será desenvolvido na próxima etapa. Os dados deste módulo ainda não são cadastrados nesta versão.</p></section>}
