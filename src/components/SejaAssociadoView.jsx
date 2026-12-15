@@ -107,4 +107,153 @@ export function SejaAssociadoView({ session, onAbrirDocumentos }) {
           >
             <strong>Solicitação registrada com sucesso!</strong>
             <p
-      
+                    style={{ marginTop: "0.35rem", marginBottom: "0.75rem" }}
+            >
+              A sua ficha de filiação foi enviada para análise da Diretoria Executiva e encaminhamento à secretaria.
+            </p>
+            {onAbrirDocumentos && (
+              <button
+                type="button"
+                className="secondary"
+                onClick={onAbrirDocumentos}
+              >
+                Ver Estatuto e Documentos
+              </button>
+            )}
+            <button
+              type="button"
+              className="text-button"
+              style={{ marginLeft: "0.75rem" }}
+              onClick={() => setSucesso(false)}
+            >
+              Enviar nova ficha
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} style={{ display: "grid", gap: "0.85rem" }}>
+            <label>
+              Nome completo *
+              <input
+                type="text"
+                name="nome_completo"
+                required
+                value={formData?.nome_completo || ""}
+                onChange={handleChange}
+                placeholder="Ex.: Maria Aparecida Silva"
+              />
+            </label>
+
+            <label>
+              Telefone / WhatsApp *
+              <input
+                type="tel"
+                name="telefone"
+                required
+                value={formData?.telefone || ""}
+                onChange={handleChange}
+                placeholder="Ex.: (41) 99999-9999"
+              />
+            </label>
+
+            <label>
+              Endereço (Rua e número / Beira Rio) *
+              <input
+                type="text"
+                name="endereco"
+                required
+                value={formData?.endereco || ""}
+                onChange={handleChange}
+                placeholder="Ex.: Rua Beira Rio, 120"
+              />
+            </label>
+
+            <label style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              <input
+                type="checkbox"
+                name="aceite_estatuto"
+                checked={Boolean(formData?.aceite_estatuto)}
+                onChange={handleChange}
+              />
+              <span>Li e aceito os termos do Estatuto Social da Associação *</span>
+            </label>
+
+            {erro && (
+              <p className="notice" style={{ color: "#991b1b" }}>
+                {erro}
+              </p>
+            )}
+
+            <div className="actions">
+              <button type="submit" className="primary" disabled={enviando}>
+                {enviando ? "A enviar..." : "Enviar solicitação de filiação"}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+
+      {session && (
+        <div className="card" style={{ padding: "1.25rem" }}>
+          <h3 style={{ marginTop: 0, marginBottom: "0.25rem" }}>
+            Gestão de Fichas — Diretoria Executiva
+          </h3>
+          <p className="muted" style={{ fontSize: "0.88rem", marginBottom: "1rem" }}>
+            Acompanhe e aprove as solicitações recebidas para encaminhamento à secretaria.
+          </p>
+
+          {carregandoLista ? (
+            <p className="muted">A carregar fichas...</p>
+          ) : associados.length === 0 ? (
+            <p className="muted">Nenhuma ficha registada até ao momento.</p>
+          ) : (
+            <div style={{ display: "grid", gap: "0.75rem" }}>
+              {associados.map((item) => (
+                <div
+                  key={item.id}
+                  className="notice"
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: "0.75rem",
+                  }}
+                >
+                  <div>
+                    <strong>{item.nome_completo || item.nome || "Morador"}</strong>
+                    {item.endereco && (
+                      <div className="muted" style={{ fontSize: "0.85rem" }}>
+                        {item.endereco}
+                      </div>
+                    )}
+                    {item.telefone && (
+                      <div className="muted" style={{ fontSize: "0.85rem" }}>
+                        WhatsApp: {item.telefone}
+                      </div>
+                    )}
+                    <div style={{ fontSize: "0.85rem", marginTop: "0.25rem" }}>
+                      Estado: <strong>{item.status || "Pendente"}</strong>
+                    </div>
+                  </div>
+
+                  {item.status !== "Aprovado" && (
+                    <button
+                      type="button"
+                      className="primary"
+                      onClick={() => aprovarAssociado(item.id)}
+                    >
+                      Aprovar ficha
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default SejaAssociadoView;
+                      
