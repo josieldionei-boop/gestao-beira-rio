@@ -2026,7 +2026,145 @@ export function App() {
   
 }
 function Stat({icon,label,value}){return <article className="stat-card"><div className="stat-icon">{icon}</div><div><strong>{value}</strong><span>{label}</span></div></article>}
- DemandTable({items,updateStatus}){return <div className="table-card">{items.length===0?<p className="empty">Nenhuma demanda cadastrada ainda.</p>:<div className="table-scroll"><table><thead><tr><th>Demanda</th><th>Categoria</th><th>Local</th><th>Situação</th><th>Atualizar</th></tr></thead><tbody>{items.map(x=><tr key={x.id}><td><b>{x.title}</b><small>{date(x.created_at)} • {x.priority}</small></td><td>{x.category}</td><td>{x.location||"—"}</td><td><span className={`status ${x.status==="Resolvida"?"done":x.status==="Em andamento"?"progress":""}`}>{x.status}</span></td><td><select value={x.status} onChange={e=>updateStatus(x.id,e.target.value)}>{statuses.map(s=><option key={s}>{s}</option>)}</select></td></tr>)}</tbody></table></div>}</div>}
+function DemandTable({ items, updateStatus }) {
+  const [editingId, setEditingId] = React.useState(null);
+  const [draft, setDraft] = React.useState({
+    status: "",
+    os_number: "",
+    secretary_response: "",
+    next_step: ""
+  });
+
+  function openEdit(item) {
+    setEditingId(item.id);
+    setDraft({
+      status: item.status || "Recebida",
+      os_number: item.os_number || "",
+      secretary_response: item.secretary_response || "",
+      next_step: item.next_step || ""
+    });
+  }
+
+  async function saveEdit(item) {
+    await updateStatus(item.id, draft.status, {
+      os_number: draft.os_number.trim() || null,
+      secretary_response: draft.secretary_response.trim() || null,
+      next_step: draft.next_step.trim() || null
+    });
+    setEditingId(null);
+  }
+
+  return (
+    <div className="table-card">
+      {items.length === 0 ? (
+        <p className="empty">Nenhuma demanda cadastrada ainda.</p>
+      ) : (
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Demanda</th>
+                <th>Categoria</th>
+                <th>Local</th>
+                <th>Situação</th>
+                <th>Atualizar</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((x) => (
+                <React.Fragment key={x.id}>
+                  <tr>
+                    <td>
+                      <b>{x.title}</b>
+                      <small>{date(x.created_at)} • {x.priority}</small>
+                      {(x.os_number || x.secretary_response || x.next_step) && (
+                        <div style={{ marginTop: "6px", fontSize: "12px" }}>
+                          {x.os_number && <div><b>OS / Protocolo:</b> {x.os_number}</div>}
+                          {x.secretary_response && <div><b>Resposta:</b> {x.secretary_response}</div>}
+                          {x.next_step && <div><b>Próximo passo:</b> {x.next_step}</div>}
+                        </div>
+                      )}
+                    </td>
+                    <td>{x.category}</td>
+                    <td>{x.location || "—"}</td>
+                    <td>
+                      <span className={`status ${x.status === "Resolvida" ? "done" : x.status === "Em andamento" ? "progress" : ""}`}>
+                        {x.status}
+                      </span>
+                    </td>
+                    <td>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                        <select value={x.status} onChange={(e) => updateStatus(x.id, e.target.value)}>
+                          {statuses.map((s) => (
+                            <option key={s}>{s}</option>
+                          ))}
+                        </select>
+                        <button type="button" className="text-button" onClick={() => editingId === x.id ? setEditingId(null) : openEdit(x)}>
+                          {editingId === x.id ? "Fechar" : "Trâmite / OS"}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  {editingId === x.id && (
+                    <tr>
+                      <td colSpan={5}>
+                        <div style={{ display: "grid", gap: "8px", padding: "8px 0" }}>
+                          <label>
+                            Situação
+                            <select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value })}>
+                              {statuses.map((s) => (
+                                <option key={s}>{s}</option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            Nº da OS / Protocolo
+                            <input
+                              type="text"
+                              value={draft.os_number}
+                              onChange={(e) => setDraft({ ...draft, os_number: e.target.value })}
+                              placeholder="Ex.: OS 12345/2026"
+                            />
+                          </label>
+                          <label>
+                            Resposta da secretaria
+                            <input
+                              type="text"
+                              value={draft.secretary_response}
+                              onChange={(e) => setDraft({ ...draft, secretary_response: e.target.value })}
+                              placeholder="O que a secretaria informou ou deixou sem retorno?"
+                            />
+                          </label>
+                          <label>
+                            Próximo passo
+                            <input
+                              type="text"
+                              value={draft.next_step}
+                              onChange={(e) => setDraft({ ...draft, next_step: e.target.value })}
+                              placeholder="Ex.: Cobrar retorno após 10 dias ou levar à Câmara"
+                            />
+                          </label>
+                          <div style={{ display: "flex", gap: "8px" }}>
+                            <button type="button" className="primary" onClick={() => saveEdit(x)}>
+                              Guardar trâmite
+                            </button>
+                            <button type="button" className="text-button" onClick={() => setEditingId(null)}>
+                              Cancelar
+                            </button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+                                }
 function EloAnimal({ ifunctiontems, onCreateDemand, updateStatus }) {
   const [tab, setTab] = useState("whatsapp");
   const [copiedId, setCopiedId] = useState("");
