@@ -19,9 +19,12 @@ export function SejaAssociadoView({ session, onAbrirDocumentos }) {
 
   const [associados, setAssociados] = useState([]);
   const [carregandoLista, setCarregandoLista] = useState(false);
-
+const EMAIL_DIRETORIA = "josiel.dionei@gmail.com";
+const isDiretoria =
+  session?.user?.email?.toLowerCase() === EMAIL_DIRETORIA.toLowerCase();
+  
   const carregarAssociados = async () => {
-    if (!session) return;
+    if (!isDiretoria) return;
     setCarregandoLista(true);
     const { data, error } = await supabase
       .from("associados")
@@ -35,10 +38,10 @@ export function SejaAssociadoView({ session, onAbrirDocumentos }) {
   };
 
   useEffect(() => {
-    if (session) {
+    if (isDiretoria) {
       carregarAssociados();
     }
-  }, [session]);
+  }, [isDiretoria]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -192,7 +195,7 @@ export function SejaAssociadoView({ session, onAbrirDocumentos }) {
         )}
       </div>
 
-      {session && (
+      {isDiretoria && (
         <div className="card" style={{ padding: "1.25rem" }}>
           <h3 style={{ marginTop: 0, marginBottom: "0.25rem" }}>
             Gestão de Fichas — Diretoria Executiva
