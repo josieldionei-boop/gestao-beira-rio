@@ -470,7 +470,8 @@ function DefesaCivilView({ onNovaOcorrencia }) {
       )}
     </div>
   </>;
-}
+}   
+
 function AssociacaoView({ session }) {
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -563,7 +564,77 @@ function AssociacaoView({ session }) {
       setSaving(false);
     }
   }
+const [conquistas, setConquistas] = useState([]);
+  const [loadingConquistas, setLoadingConquistas] = useState(true);
+  const [savingConquista, setSavingConquista] = useState(false);
+  const [conquistaForm, setConquistaForm] = useState({
+    titulo: "",
+    descricao: "",
+    numero_destaque: "",
+    data_conquista: new Date().toISOString().slice(0, 10),
+  });
 
+  async function loadConquistas() {
+    setLoadingConquistas(true);
+    try {
+      const { data, error } = await supabase
+        .from("conquistas")
+        .select("*")
+        .order("data_conquista", { ascending: false });
+
+      if (!error) {
+        setConquistas(data || []);
+      }
+    } catch (_) {
+    } finally {
+      setLoadingConquistas(false);
+    }
+  }
+
+  useEffect(() => {
+    loadConquistas();
+  }, []);
+
+  async function handleAddConquista(e) {
+    e.preventDefault();
+    if (!conquistaForm.titulo.trim()) return;
+
+    setSavingConquista(true);
+    try {
+      const payload = {
+        titulo: conquistaForm.titulo.trim(),
+        descricao: conquistaForm.descricao.trim(),
+        numero_destaque: conquistaForm.numero_destaque.trim(),
+        data_conquista:
+          conquistaForm.data_conquista || new Date().toISOString().slice(0, 10),
+      };
+
+      const { error } = await supabase.from("conquistas").insert([payload]);
+
+      if (!error) {
+        setConquistaForm({
+          titulo: "",
+          descricao: "",
+          numero_destaque: "",
+          data_conquista: new Date().toISOString().slice(0, 10),
+        });
+        await loadConquistas();
+      }
+    } catch (_) {
+    } finally {
+      setSavingConquista(false);
+    }
+  }
+
+  async function handleDeleteConquista(id) {
+    try {
+      const { error } = await supabase.from("conquistas").delete().eq("id", id);
+      if (!error) {
+        await loadConquistas();
+      }
+    } catch (_) {
+    }
+  }
   async function handleStatusChange(id, nextStatus) {
     setErrorMsg("");
     const { error } = await supabase
@@ -892,6 +963,133 @@ function AssociacaoView({ session }) {
           ))}
         </div>
       )}
+            <div style={{ marginTop: "24px" }}>
+        <h3>A Associação fez:</h3>
+
+        <form
+          onSubmit={handleAddConquista}
+          className="form-card"
+          style={{ marginBottom: "14px" }}
+        >
+          <div className="form-grid">
+            <label>
+              Conquista
+              <input
+                type="text"
+                required
+                placeholder="Ex.: Mutirão Beira Rio Limpa"
+                value={conquistaForm.titulo}
+                onChange={(e) =>
+                  setConquistaForm((prev) => ({
+                    ...prev,
+                    titulo: e.target.value,
+                  }))
+                }
+              />
+            </label>
+
+            <label>
+              Número / Destaque
+              <input
+                type="text"
+                placeholder="Ex.: 45 famílias atendidas"
+                value={conquistaForm.numero_destaque}
+                onChange={(e) =>
+                  setConquistaForm((prev) => ({
+                    ...prev,
+                    numero_destaque: e.target.value,
+                  }))
+                }
+              />
+            </label>
+
+            <label>
+              Data
+              <input
+                type="date"
+                value={conquistaForm.data_conquista}
+                onChange={(e) =>
+                  setConquistaForm((prev) => ({
+                    ...prev,
+                    data_conquista: e.target.value,
+                  }))
+                }
+              />
+            </label>
+          </div>
+
+          <label style={{ display: "block", marginTop: "10px" }}>
+            Descrição
+            <textarea
+              rows="2"
+              placeholder="Detalhes do que foi realizado ou conquistado..."
+              value={conquistaForm.descricao}
+              onChange={(e) =>
+                setConquistaForm((prev) => ({
+                  ...prev,
+                  descricao: e.target.value,
+                }))
+              }
+            />
+          </label>
+
+          <div className="actions" style={{ marginTop: "10px" }}>
+            <button type="submit" disabled={savingConquista}>
+              {savingConquista ? "A guardar..." : "Adicionar conquista"}
+            </button>
+          </div>
+        </form>
+
+        {loadingConquistas ? (
+          <p className="muted">A carregar conquistas...</p>
+        ) : conquistas.length === 0 ? (
+          <p className="muted">Ainda não há conquistas registadas.</p>
+        ) : (
+          <div style={{ display: "grid", gap: "12px" }}>
+            {conquistas.map((item) => (
+              <article key={item.id} className="form-card">
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <strong>{item.titulo}</strong>
+                  <span>{item.data_conquista}</span>
+                </div>
+
+                {item.numero_destaque && (
+                  <p style={{ margin: "6px 0" }}>
+                    <strong>{item.numero_destaque}</strong>
+                  </p>
+                )}
+
+                {item.descricao && (
+                  <p
+                    className="muted"
+                    style={{ whiteSpace: "pre-line", margin: "6px 0" }}
+                  >
+                    {item.descricao}
+                  </p>
+                )}
+
+                <div className="actions" style={{ marginTop: "10px" }}>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => handleDeleteConquista(item.id)}
+                  >
+                    Excluir
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+
     </section>
   );
 }
