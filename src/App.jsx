@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase, configured } from "./lib/supabase";
 import { LayoutDashboard, ClipboardList, FileText, ShieldCheck, PawPrint, Users, CalendarDays, Folder, LogOut, Plus, Search, RefreshCw, CheckCircle2, Clock3, Menu, X, ExternalLink, AlertTriangle, Stethoscope, Copy, Check, PhoneCall, MessageSquare } from "lucide-react";
+import { UserPlus } from "lucide-react";
+import { SejaAssociadoView } from "./components/SejaAssociadoView";
 
 const sections = [
   ["Painel", LayoutDashboard], ["Demandas", ClipboardList], ["Ofícios", FileText],["CRAS Tupy", Users],
-["Defesa Civil", ShieldCheck], ["Elo Animal", PawPrint], ["Associação", Users],
+["Defesa Civil", ShieldCheck], ["Elo Animal", PawPrint], ["Associação", Users],  ["Seja um Associado", UserPlus],
+  
   ["Agenda", CalendarDays], ["Documentos", Folder]
 ];
 const categories = ["Infraestrutura","Meio ambiente","Assistência social","Saúde","Proteção animal","Defesa Civil","Educação","Outros"];
