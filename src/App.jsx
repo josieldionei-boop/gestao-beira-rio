@@ -1734,10 +1734,12 @@ export function App() {
     const {error}=await supabase.from("demands").insert({...form,created_by:session.user.id});
     if(error) setError(error.message); else {setForm({title:"",category:"Infraestrutura",location:"",description:"",status:"Recebida",priority:"Normal"});setShowForm(false);load();}
   }
-  async function updateStatus(id,status) {
-    const {error}=await supabase.from("demands").update({status}).eq("id",id);
-    if(error) setError(error.message); else load();
-  }
+  async function updateStatus(id, status, extra = null) {
+  const payload = extra ? { status, ...extra } : { status };
+  const { error } = await supabase.from("demands").update(payload).eq("id", id);
+  if (error) setError(error.message); else load();
+}
+
   async function signOut(){await supabase.auth.signOut();setSession(null);}
   const filtered=useMemo(()=>items.filter(x=>[x.title,x.category,x.location,x.description].join(" ").toLowerCase().includes(search.toLowerCase())),[items,search]);
   if(!configured) return <main className="setup"><img src="/brasao.svg"/><p className="eyebrow">PRIMEIRA CONFIGURAÇÃO</p><h1>Gestão Comunitária Beira Rio</h1><p>O aplicativo está instalado no projeto, mas ainda precisa ser conectado ao seu banco de dados Supabase.</p><ol><li>Crie um projeto no Supabase.</li><li>Copie a URL e a chave pública (anon/publishable).</li><li>Crie o arquivo <code>.env</code> a partir de <code>.env.example</code>.</li><li>Execute o script <code>supabase/schema.sql</code> no SQL Editor.</li></ol><p className="warning">Não coloque a chave service_role no aplicativo. Ela é secreta.</p></main>;
@@ -2024,8 +2026,8 @@ export function App() {
   
 }
 function Stat({icon,label,value}){return <article className="stat-card"><div className="stat-icon">{icon}</div><div><strong>{value}</strong><span>{label}</span></div></article>}
-function DemandTable({items,updateStatus}){return <div className="table-card">{items.length===0?<p className="empty">Nenhuma demanda cadastrada ainda.</p>:<div className="table-scroll"><table><thead><tr><th>Demanda</th><th>Categoria</th><th>Local</th><th>Situação</th><th>Atualizar</th></tr></thead><tbody>{items.map(x=><tr key={x.id}><td><b>{x.title}</b><small>{date(x.created_at)} • {x.priority}</small></td><td>{x.category}</td><td>{x.location||"—"}</td><td><span className={`status ${x.status==="Resolvida"?"done":x.status==="Em andamento"?"progress":""}`}>{x.status}</span></td><td><select value={x.status} onChange={e=>updateStatus(x.id,e.target.value)}>{statuses.map(s=><option key={s}>{s}</option>)}</select></td></tr>)}</tbody></table></div>}</div>}
-function EloAnimal({ items, onCreateDemand, updateStatus }) {
+ DemandTable({items,updateStatus}){return <div className="table-card">{items.length===0?<p className="empty">Nenhuma demanda cadastrada ainda.</p>:<div className="table-scroll"><table><thead><tr><th>Demanda</th><th>Categoria</th><th>Local</th><th>Situação</th><th>Atualizar</th></tr></thead><tbody>{items.map(x=><tr key={x.id}><td><b>{x.title}</b><small>{date(x.created_at)} • {x.priority}</small></td><td>{x.category}</td><td>{x.location||"—"}</td><td><span className={`status ${x.status==="Resolvida"?"done":x.status==="Em andamento"?"progress":""}`}>{x.status}</span></td><td><select value={x.status} onChange={e=>updateStatus(x.id,e.target.value)}>{statuses.map(s=><option key={s}>{s}</option>)}</select></td></tr>)}</tbody></table></div>}</div>}
+function EloAnimal({ ifunctiontems, onCreateDemand, updateStatus }) {
   const [tab, setTab] = useState("whatsapp");
   const [copiedId, setCopiedId] = useState("");
 
