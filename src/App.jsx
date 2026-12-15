@@ -11,7 +11,17 @@ const sections = [
   ["Agenda", CalendarDays], ["Documentos", Folder]
 ];
 const categories = ["Infraestrutura","Meio ambiente","Assistência social","Saúde","Proteção animal","Defesa Civil","Educação","Outros"];
-const statuses = ["Recebida","Em andamento","Aguardando resposta","Resolvida"];
+const statuses = [
+  "Recebida",
+  "Encaminhada",
+  "Aguardando resposta",
+  "Em andamento",
+  "Executada / Feita",
+  "Resolvida",
+  "Sem retorno / Parada",
+  "Sem previsão / Negada"
+];
+
 const date = (v) => v ? new Date(v).toLocaleDateString("pt-BR") : "—";
 const WHATSAPP_MEIO_AMBIENTE = "554136147483";
 const ATENDE_NET_ARAUCARIA = "https://araucaria.atende.net/";
