@@ -63,11 +63,19 @@ const isDiretoria =
     setEnviando(true);
     const { error } = await supabase.from("associados").insert([
       {
-        ...formData,
+        nome_completo: formData.nome_completo.trim(),
+        cpf: formData.cpf.trim() || null,
+        rg: formData.rg.trim() || null,
+        data_nascimento: formData.data_nascimento ? formData.data_nascimento : null,
+        telefone: formData.telefone.trim(),
+        endereco: formData.endereco.trim(),
+        categoria: formData.categoria || "Efetivo",
+        aceite_estatuto: Boolean(formData.aceite_estatuto),
         status: "Pendente",
       },
     ]);
     setEnviando(false);
+    
 
     if (error) {
       console.error(error);
