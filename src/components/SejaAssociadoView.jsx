@@ -79,8 +79,9 @@ const isDiretoria =
 
     if (error) {
       console.error(error);
-      setErro("Não foi possível enviar sua solicitação. Verifique os dados e tente novamente.");
-    } else {
+            setErro(`Não foi possível enviar sua solicitação: ${error.message}`);
+      
+      else {
       setSucesso(true);
       if (session) carregarAssociados();
     }
